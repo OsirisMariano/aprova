@@ -1,0 +1,80 @@
+## Backlog do MVP (Aprova)
+
+### ✅ Decisões fechadas (v1.0)
+
+* **Nome do produto:** Aprova
+* **Stack:** Ruby on Rails 8 + Docker + SQLite + Tailwind CSS
+* **Canal de contato com o cliente:** WhatsApp (campo opcional + botão `wa.me` no painel)
+* **Notificações:** Telegram Bot API | **IA:** Groq API (Llama 3) com fallback
+* **Rate limit anti-spam:** via tabela `accesses` (IP + timestamp)
+* **Google Places API:** **fora do MVP** → pós-MVP (STORY-18)
+
+Organizamos o desenvolvimento em 4 Sprints (Ciclos) curtos. Cada ciclo foca em uma camada funcional do produto.
+
+```
+┌─────────────────┐     ┌─────────────────┐     ┌─────────────────┐     ┌─────────────────┐
+│    SPRINT 1     │ ──► │    SPRINT 2     │ ──► │    SPRINT 3     │ ──► │    SPRINT 4     │
+│ (Estrutura Base)│     │(Coleta & Filtro)│     │(IA & Telegram)  │     │ (Painel Admin)  │
+└─────────────────┘     └─────────────────┘     └─────────────────┘     └─────────────────┘
+
+```
+
+### 🚀 Sprint 1: Fundação & Modelos do Banco (Setup Inicial)
+
+**Objetivo:** Ter a aplicação rodando localmente com o banco de dados configurado e os modelos criados.
+
+* \[ \] **STORY-01:** Inicializar o projeto **Ruby on Rails 8 + Docker + SQLite + Tailwind CSS**.
+
+* \[ \] **STORY-02:** Criar as migrações/tabelas do banco a partir do nosso arquivo `schema.sql` (`Tenants`, `TenantSettings`, `Outlets`, `Reviews`, `AiSuggestions`, `Accesses`).
+
+* \[ \] **STORY-03:** Criar as validações e relacionamentos nos modelos (ex: uma empresa tem muitas unidades; um review pertence a uma unidade; um acesso pertence a uma unidade).
+
+* \[ \] **STORY-04:** Criar uma rota de healthcheck (página simples que confirma se o banco SQLite está conectado e respondendo).
+
+### 📱 Sprint 2: A Rota Pública de Avaliação (Jornada do Cliente)
+
+**Objetivo:** Fazer o cliente conseguir escanear o QR Code, avaliar com estrelas e ser direcionado corretamente.
+
+* \[ \] **STORY-05:** Criar a rota pública `GET /r/:slug` que busca a unidade pelo slug e exibe a tela mobile de avaliação de 5 estrelas (registrando o acesso na tabela `accesses` para a métrica de escaneamentos).
+
+* \[ \] **STORY-06:** Implementar a lógica de direcionamento por nota no submit do formulário:
+
+  * Se 4 ou 5 estrelas: Salva o registro no banco com ação `redirected_google` e redireciona para o `google_place_url`.
+
+  * Se 1, 2 ou 3 estrelas: Abre a tela para o cliente digitar o comentário e o **WhatsApp** (opcional) para retorno.
+
+* \[ \] **STORY-07:** Criar a rota de recebimento do feedback privado `POST /r/:slug/feedback` que grava o comentário na tabela `reviews` com estado `pending`.
+
+* \[ \] **STORY-08:** Adicionar proteção contra spam consultando a tabela `accesses`: máximo de 1 envio por IP a cada 15 minutos por unidade (a tabela também alimenta a métrica de escaneamentos do dashboard).
+
+### 🤖 Sprint 3: Camada de Inteligência & Notificação (IA + Telegram)
+
+> **Objetivo:** Quando chegar uma reclamação, avisar o dono no Telegram com uma sugestão de resposta gerada por IA.
+
+* \[ \] **STORY-09:** Criar a integração com o Bot do Telegram (envio de mensagem HTTP POST simples para a API do Telegram).
+
+* \[ \] **STORY-10:** Criar a integração com a API da Groq (ou Ollama local) para processar o comentário do cliente e retornar um texto de resposta empático.
+
+* \[ \] **STORY-11:** Unir os fluxos em segundo plano (*Background Job*): ao salvar uma nota $\le 3$, chama a IA, gera a sugestão na tabela `ai_suggestions` e dispara o alerta no Telegram com o texto pronto.
+
+* \[ \] **STORY-12:** Adicionar *fallback*: se a IA falhar ou estiver sem internet, enviar uma mensagem padrão no Telegram para não travar a aplicação.
+
+## 📊 Sprint 4: Painel do Empresário (Dashboard Admin)
+
+> **Objetivo:** O dono do negócio conseguir se logar, ver métricas, ler feedbacks e baixar o QR Code.
+
+* \[ \] **STORY-13:** Implementar autenticação simples (login e senha para o Tenant).
+
+* \[ \] **STORY-14:** Criar a tela de Onboarding/Configurações (onde o dono insere o link do Google Place e vincula o Telegram).
+
+* \[ \] **STORY-15:** Criar o Dashboard com indicadores rápidos usando **apenas dados próprios** (Total de acessos via `accesses`, Quantidade de 4-5 estrelas redirecionadas e Quantidade de 1-3 estrelas retidas).
+
+* \[ \] **STORY-16:** Criar a caixa de entrada de feedbacks privados com o botão "Copiar sugestão da IA" e o botão **"Responder via WhatsApp"** (link `wa.me` com a sugestão da IA pré-preenchida).
+
+* \[ \] **STORY-17:** Adicionar a página de geração de QR Code para a empresa imprimir e colocar nas mesas/balcão.
+
+---
+
+## 📅 Pós-MVP (v1.1) — Fora dos Sprints 1-4
+
+* \[ \] **STORY-18:** Integrar a **Google Places API**: card "Nota Média Google" no dashboard (Place Details) e coluna `google_place_id` em `outlets` para gerar o link oficial de avaliações automaticamente.

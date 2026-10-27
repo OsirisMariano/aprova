@@ -1,0 +1,5 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "default_agent": "dev",
+  "instructions": ["doc/PRD.md", "doc/backlog.md"]
+}

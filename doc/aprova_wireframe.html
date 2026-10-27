@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aprova - Protótipo Wireframe Sketch</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Fonts Google: Architects Daughter & Caveat para estilo desenhado à mão -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Caveat:wght@500;700&family=Kalam:wght@400;700&display=swap" rel="stylesheet">
+
+  <style>
+    /* Estilos globais para efeito Caderno / Desenho à Mão */
+    body {
+      font-family: 'Architects Daughter', cursive, sans-serif;
+      background-color: #f7f4ed;
+      background-image: 
+        radial-gradient(#d3cbbd 1px, transparent 0);
+      background-size: 24px 24px;
+      color: #2c3e50;
+    }
+
+    .font-handwriting {
+      font-family: 'Caveat', cursive;
+    }
+
+    .font-kalam {
+      font-family: 'Kalam', cursive;
+    }
+
+    /* Bordas imitando rascunho / feito à mão */
+    .sketch-border {
+      border: 2px solid #2c3e50;
+      border-radius: 255px 15px 225px 15px/15px 225px 15px 255px;
+      box-shadow: 3px 3px 0px #2c3e50;
+    }
+
+    .sketch-border-sm {
+      border: 2px solid #2c3e50;
+      border-radius: 125px 8px 115px 8px/8px 115px 8px 125px;
+      box-shadow: 2px 2px 0px #2c3e50;
+    }
+
+    .sketch-button {
+      border: 2px solid #2c3e50;
+      border-radius: 255px 15px 225px 15px/15px 225px 15px 255px;
+      box-shadow: 3px 3px 0px #2c3e50;
+      transition: all 0.15s ease-in-out;
+    }
+
+    .sketch-button:hover {
+      transform: translate(-1px, -1px);
+      box-shadow: 5px 5px 0px #2c3e50;
+    }
+
+    .sketch-button:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0px #2c3e50;
+    }
+
+    /* Card com visual de papel pregado/adesivo */
+    .paper-card {
+      background-color: #fffdf9;
+      position: relative;
+    }
+
+    .paper-card::before {
+      content: '';
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%) rotate(-2deg);
+      width: 80px;
+      height: 20px;
+      background-color: rgba(240, 220, 140, 0.6);
+      border: 1px dashed #b8a060;
+    }
+
+    /* Linha rabiscada abaixo de títulos */
+    .sketch-underline {
+      position: relative;
+      display: inline-block;
+    }
+    .sketch-underline::after {
+      content: '';
+      position: absolute;
+      bottom: -4px;
+      left: 0;
+      width: 100%;
+      height: 4px;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 8'%3E%3Cpath d='M2 5 Q 50 1, 100 5 T 198 4' stroke='%232c3e50' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-size: cover;
+    }
+
+    /* Celular Mockup em Sketch */
+    .phone-frame {
+      width: 340px;
+      min-height: 620px;
+      border: 4px solid #2c3e50;
+      border-radius: 35px 35px 40px 40px/40px 40px 35px 35px;
+      box-shadow: 6px 8px 0px #2c3e50;
+      background-color: #faf8f5;
+    }
+
+    /* Estrelas desenhadas */
+    .star-icon {
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    .star-icon:hover {
+      transform: scale(1.2) rotate(5deg);
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-12">
+
+  <!-- BARRA DE NAVEGAÇÃO DE TELA (TOGGLE ENTRE VISÕES) -->
+  <header class="max-w-5xl mx-auto pt-6 px-4 mb-8">
+    <div class="sketch-border bg-white p-4 flex flex-col md:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-2">
+        <svg class="w-8 h-8 text-slate-800" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path>
+        </svg>
+        <span class="text-2xl font-bold font-kalam sketch-underline">Aprova</span>
+        <span class="text-xs bg-amber-100 text-slate-800 px-2 py-1 sketch-border-sm font-handwriting text-base font-bold">Rascunho MVP v1.0</span>
+      </div>
+
+      <!-- SELETOR DE VISÃO (TABS) -->
+      <div class="flex items-center gap-3 bg-amber-50 p-2 sketch-border-sm">
+        <span class="text-sm font-bold text-slate-600 hidden sm:inline">Modo de Exibição:</span>
+        <button id="btn-tab-client" onclick="switchTab('client')" class="sketch-button px-4 py-1.5 text-base font-bold bg-amber-200 text-slate-900 flex items-center gap-1">
+          📱 1. Visão do Cliente (Mobile)
+        </button>
+        <button id="btn-tab-dashboard" onclick="switchTab('dashboard')" class="sketch-button px-4 py-1.5 text-base font-bold bg-white text-slate-700 flex items-center gap-1">
+          💻 2. Visão do Empresário (Painel)
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTEÚDO PRINCIPAL (ALTERNÁVEL VIA JAVASCRIPT) -->
+  <main class="max-w-5xl mx-auto px-4">
+
+    <!-- ====================================================== -->
+    <!-- 1. VISÃO DO CLIENTE FINAL (TELA DE AVALIAÇÃO MOBILE) -->
+    <!-- ====================================================== -->
+    <section id="view-client" class="flex flex-col items-center justify-center">
+      <div class="mb-4 text-center">
+        <span class="text-xs uppercase tracking-widest text-slate-500 font-bold block mb-1">[ Simulador de QR Code do Balcão ]</span>
+        <p class="text-sm text-slate-600">Esta é a tela que abre no celular do cliente ao escanear o QR Code no restaurante.</p>
+      </div>
+
+      <!-- MOCKUP DO SMARTPHONE -->
+      <div class="phone-frame p-4 flex flex-col justify-between relative overflow-hidden">
+        
+        <!-- Notcho do celular -->
+        <div class="w-28 h-4 bg-slate-800 mx-auto rounded-b-md mb-4"></div>
+
+        <div class="flex-1 flex flex-col justify-between">
+          <!-- Cabeçalho do Estabelecimento -->
+          <div class="text-center pt-2 pb-4">
+            <!-- Logo Rascunhado -->
+            <div class="w-16 h-16 mx-auto mb-2 sketch-border bg-amber-100 flex items-center justify-center text-2xl">
+              🍽️
+            </div>
+            <h2 class="text-xl font-bold font-kalam">Restaurante Sabor & Arte</h2>
+            <p class="text-xs text-slate-500 font-handwriting text-lg">Unidade Centro - Campinas</p>
+          </div>
+
+          <!-- Corpo Interativo de Avaliação -->
+          <div class="sketch-border paper-card p-4 text-center my-auto">
+            <h3 class="text-lg font-bold mb-2 font-kalam">Como foi sua experiência hoje?</h3>
+            <p class="text-xs text-slate-600 mb-4">Sua opinião é muito importante para nós!</p>
+
+            <!-- ESTRELAS INTERATIVAS (SVG DESENHADAS) -->
+            <div id="star-container" class="flex justify-center gap-1 my-3">
+              <svg onclick="selectRating(1)" class="star-icon w-10 h-10 text-slate-300 fill-current stroke-slate-800" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+              <svg onclick="selectRating(2)" class="star-icon w-10 h-10 text-slate-300 fill-current stroke-slate-800" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+              <svg onclick="selectRating(3)" class="star-icon w-10 h-10 text-slate-300 fill-current stroke-slate-800" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+              <svg onclick="selectRating(4)" class="star-icon w-10 h-10 text-slate-300 fill-current stroke-slate-800" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+              <svg onclick="selectRating(5)" class="star-icon w-10 h-10 text-slate-300 fill-current stroke-slate-800" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+            </div>
+            
+            <p id="rating-label" class="text-xs text-slate-500 font-bold h-4 mb-2">Clique nas estrelas para avaliar</p>
+
+            <!-- CENÁRIO A: REDIRECIONAMENTO GOOGLE (4 OU 5 ESTRELAS) -->
+            <div id="flow-positive" class="hidden mt-4 pt-4 border-t-2 border-dashed border-slate-300">
+              <p class="text-sm text-emerald-800 font-bold mb-3 font-handwriting text-xl">
+                🎉 Que ótimo que você gostou! Podia nos ajudar deixando essa avaliação no Google?
+              </p>
+              <button onclick="simulateGoogleRedirect()" class="sketch-button w-full py-2.5 px-3 bg-emerald-300 text-slate-900 font-bold text-sm flex items-center justify-center gap-2">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12.48 10.92v3.28h7.84c-.24 1.84-.853 3.187-1.787 4.133-1.147 1.147-2.933 2.4-6.053 2.4-4.827 0-8.6-3.893-8.6-8.72s3.773-8.72 8.6-8.72c2.6 0 4.507 1.027 5.907 2.347l2.307-2.307C18.747 1.44 16.133 0 12.48 0 5.867 0 .307 5.387.307 12s5.56 12 12.173 12c3.573 0 6.267-1.173 8.373-3.36 2.16-2.16 2.84-5.213 2.84-7.667 0-.76-.053-1.467-.173-2.053H12.48z"/></svg>
+                Continuar para o Google ★
+              </button>
+            </div>
+
+            <!-- CENÁRIO B: FORMULÁRIO INTERNO RESERVADO (1 A 3 ESTRELAS) -->
+            <div id="flow-negative" class="hidden mt-4 pt-4 border-t-2 border-dashed border-slate-300">
+              <p class="text-xs text-amber-900 font-bold mb-2">
+                Sua experiência não foi perfeita? Conte-nos o que falhou diretamente para a gerência:
+              </p>
+              <textarea id="private-feedback-text" rows="3" class="w-full p-2 text-xs sketch-border-sm bg-white mb-2 font-sans focus:outline-none" placeholder="Ex: O pedido demorou bastante para chegar..."></textarea>
+              <input id="private-feedback-whatsapp" type="tel" class="w-full p-2 text-xs sketch-border-sm bg-white mb-2 font-sans focus:outline-none" placeholder="WhatsApp (opcional) - ex: (11) 99999-0000" />
+              <p class="text-[10px] text-slate-500 mb-2">Deixe seu WhatsApp se quiser que a gerência retorne o contato.</p>
+              <button onclick="submitPrivateFeedback()" class="sketch-button w-full py-2 px-3 bg-amber-300 text-slate-900 font-bold text-xs">
+                ✉️ Enviar Feedback Reservado
+              </button>
+            </div>
+
+            <!-- MENSAGEM DE SUCESSO -->
+            <div id="flow-success" class="hidden mt-4 p-3 bg-emerald-100 sketch-border-sm">
+              <p class="text-xs text-emerald-900 font-bold font-handwriting text-lg" id="success-msg-text">
+                Obrigado! Sua mensagem foi enviada diretamente para o gerente.
+              </p>
+            </div>
+
+          </div>
+
+          <!-- Rodapé do Celular -->
+          <div class="text-center pb-2 pt-4">
+            <p class="text-[10px] text-slate-400">Movido por Aprova • Opinião Protegida</p>
+          </div>
+        </div>
+
+        <!-- Botão Home do Celular -->
+        <div class="w-10 h-10 border-2 border-slate-800 rounded-full mx-auto mt-2 flex items-center justify-center text-[8px] font-bold">
+          |||
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================== -->
+    <!-- 2. VISÃO DO EMPRESÁRIO / DASHBOARD (DESKTOP)          -->
+    <!-- ====================================================== -->
+    <section id="view-dashboard" class="hidden">
+      
+      <!-- Cabeçalho do Painel -->
+      <div class="sketch-border paper-card p-5 mb-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+        <div>
+          <span class="text-xs uppercase tracking-wider text-slate-500 font-bold">Painel de Gestão</span>
+          <h1 class="text-2xl font-bold font-kalam">Restaurante Sabor & Arte</h1>
+          <p class="text-xs text-slate-600">Acompanhamento de reputação em tempo real</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="w-3 h-3 bg-emerald-500 rounded-full inline-block border border-slate-800"></span>
+          <span class="text-sm font-bold">Status: Coleta Ativa</span>
+        </div>
+      </div>
+
+      <!-- METRICAS PRINCIPAIS (CARDS SKETCH) -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+        
+        <div class="sketch-border bg-amber-50 p-4">
+          <div class="flex justify-between items-start">
+            <span class="text-xs text-slate-600 font-bold uppercase">Nota Média Google</span>
+            <span class="text-[9px] bg-amber-200 text-slate-800 px-1.5 py-0.5 sketch-border-sm font-bold font-handwriting text-sm">⏳ Em breve (v1.1)</span>
+          </div>
+          <div class="mt-2 flex items-baseline gap-2">
+            <span class="text-4xl font-bold font-kalam">4.8</span>
+            <span class="text-xs text-slate-500">/ 5.0 (48 avaliações)</span>
+          </div>
+          <p class="text-xs text-emerald-700 mt-2 font-handwriting text-base">↑ +0.3 após usar o Aprova</p>
+        </div>
+
+        <div class="sketch-border bg-sky-50 p-4">
+          <div class="flex justify-between items-start">
+            <span class="text-xs text-slate-600 font-bold uppercase">Coletadas este Mês</span>
+            <span class="text-xl">📊</span>
+          </div>
+          <div class="mt-2 flex items-baseline gap-2">
+            <span class="text-4xl font-bold font-kalam" id="dash-counter-total">142</span>
+            <span class="text-xs text-slate-500">clientes responderam</span>
+          </div>
+          <p class="text-xs text-sky-800 mt-2 font-handwriting text-base">89% avaliaram com 4 ou 5 ★</p>
+        </div>
+
+        <div class="sketch-border bg-rose-50 p-4">
+          <div class="flex justify-between items-start">
+            <span class="text-xs text-slate-600 font-bold uppercase">Feedbacks Retidos (1-3★)</span>
+            <span class="text-xl">🛡️</span>
+          </div>
+          <div class="mt-2 flex items-baseline gap-2">
+            <span class="text-4xl font-bold font-kalam" id="dash-counter-private">12</span>
+            <span class="text-xs text-slate-500">reclamações privadas</span>
+          </div>
+          <p class="text-xs text-rose-800 mt-2 font-handwriting text-base">Evitou 12 notas baixas públicas</p>
+        </div>
+
+      </div>
+
+      <!-- SEÇÕES DO DASHBOARD (DIVISÃO EM GRID) -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        
+        <!-- COLUNA ESQUERDA: QR CODE & DIVULGAÇÃO -->
+        <div class="lg:col-span-1">
+          <div class="sketch-border paper-card p-5 text-center">
+            <h3 class="text-lg font-bold font-kalam mb-2 sketch-underline">QR Code do Balcão / Mesa</h3>
+            <p class="text-xs text-slate-600 mb-4">Imprima e coloque nas mesas ou próximo ao caixa.</p>
+            
+            <!-- MOCKUP QR CODE -->
+            <div class="w-44 h-44 mx-auto sketch-border bg-white p-3 flex flex-col items-center justify-center relative mb-4">
+              <svg class="w-full h-full text-slate-800" viewBox="0 0 100 100" fill="currentColor">
+                <!-- SVG simplificado representando QR Code -->
+                <rect x="10" y="10" width="25" height="25" fill="#2c3e50" />
+                <rect x="15" y="15" width="15" height="15" fill="#fff" />
+                <rect x="18" y="18" width="9" height="9" fill="#2c3e50" />
+                
+                <rect x="65" y="10" width="25" height="25" fill="#2c3e50" />
+                <rect x="70" y="15" width="15" height="15" fill="#fff" />
+                <rect x="73" y="18" width="9" height="9" fill="#2c3e50" />
+                
+                <rect x="10" y="65" width="25" height="25" fill="#2c3e50" />
+                <rect x="15" y="70" width="15" height="15" fill="#fff" />
+                <rect x="18" y="73" width="9" height="9" fill="#2c3e50" />
+
+                <rect x="40" y="10" width="10" height="20" fill="#2c3e50" />
+                <rect x="45" y="40" width="20" height="10" fill="#2c3e50" />
+                <rect x="70" y="65" width="15" height="20" fill="#2c3e50" />
+                <rect x="50" y="70" width="10" height="10" fill="#2c3e50" />
+              </svg>
+              <span class="absolute bottom-1 text-[9px] font-bold bg-amber-200 px-1 border border-slate-800">SCAN ME</span>
+            </div>
+
+            <button onclick="copyLink()" class="sketch-button w-full py-2 bg-amber-200 text-slate-900 font-bold text-xs mb-2">
+              📋 Copiar Link de Avaliação
+            </button>
+            <button onclick="alert('Iniciando download da placa em PDF para impressão...')" class="sketch-button w-full py-2 bg-white text-slate-800 font-bold text-xs">
+              🖨️ Baixar Placa QR Code (PDF)
+            </button>
+          </div>
+        </div>
+
+        <!-- COLUNA DIREITA: FEEDBACKS PRIVADOS & SUGESTÃO DE IA -->
+        <div class="lg:col-span-2">
+          <div class="sketch-border paper-card p-5">
+            <div class="flex justify-between items-center mb-4">
+              <div>
+                <h3 class="text-lg font-bold font-kalam sketch-underline">Feedbacks Reservados Recentes</h3>
+                <p class="text-xs text-slate-600">Reclamações enviadas em privado que não foram para o Google</p>
+              </div>
+              <span class="text-xs bg-rose-100 text-rose-800 px-2 py-1 sketch-border-sm font-bold">1 Pendente</span>
+            </div>
+
+            <!-- CARD DE FEEDBACK NEGATIVO RECEBIDO -->
+            <div class="sketch-border bg-slate-50 p-4 mb-4">
+              <div class="flex justify-between items-start mb-2">
+                <div class="flex items-center gap-2">
+                  <span class="text-amber-500 font-bold text-sm">★★☆☆☆</span>
+                  <span class="text-xs text-slate-500 font-bold">Cliente: Marcos Silva</span>
+                </div>
+                <span class="text-[10px] text-slate-400">Hoje às 14:20</span>
+              </div>
+              <p class="text-xs text-slate-800 italic bg-white p-2.5 sketch-border-sm mb-3" id="dash-feedback-text">
+                "O prato principal demorou mais de 40 minutos para ser entregue e veio um pouco frio. O atendimento do garçom foi educado, mas a cozinha deixou a desejar."
+              </p>
+
+              <!-- CAIXA DE SUGESTÃO DE IA (LLAMA 3 / GROQ API) -->
+              <div class="sketch-border bg-indigo-50 p-3 relative">
+                <div class="flex items-center gap-1 mb-1">
+                  <span class="text-xs font-bold text-indigo-900 flex items-center gap-1">
+                    🤖 Sugestão de Resposta da IA (Groq / Llama 3):
+                  </span>
+                </div>
+                <p class="text-xs text-slate-700 font-sans leading-relaxed mb-3 bg-white/80 p-2 rounded border border-indigo-200" id="ai-response-box">
+                  Olá Marcos! Agradecemos por nos avisar. Pedimos desculpas sinceras pelo tempo de espera e por não termos servido seu prato na temperatura ideal. Já alinhamos com nossa equipe de cozinha para que isso não se repita. Gostaríamos de te convidar para retornar por nossa conta para uma nova experiência!
+                </p>
+
+                <!-- AÇÕES DE RESPOSTA -->
+                <div class="flex flex-wrap gap-2">
+                  <button onclick="copyAiResponse()" class="sketch-button px-3 py-1 bg-indigo-200 text-indigo-900 font-bold text-xs">
+                    📄 Copiar Resposta
+                  </button>
+                  <button onclick="openWhatsAppSim()" class="sketch-button px-3 py-1 bg-emerald-200 text-emerald-900 font-bold text-xs flex items-center gap-1">
+                    💬 Responder via WhatsApp
+                  </button>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- HISTÓRICO ANTERIOR SIMULADO -->
+            <div class="sketch-border bg-white p-3 opacity-60">
+              <div class="flex justify-between items-center text-xs">
+                <span class="text-amber-500">★★★☆☆</span>
+                <span class="text-slate-400">Ontem às 19:45 • <strong class="text-emerald-700">Resolvido</strong></span>
+              </div>
+              <p class="text-xs text-slate-600 truncate mt-1">"Música ao vivo estava um pouco alta demais para a mesa do fundo..."</p>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- CAIXA DE MENSAGEM / TOAST CUSTOMIZADO (SEM ALERT) -->
+  <div id="toast-message" class="fixed bottom-4 right-4 bg-slate-900 text-white px-4 py-3 sketch-border-sm text-xs font-bold hidden z-50">
+    Mensagem aqui...
+  </div>
+
+  <!-- JAVASCRIPT DE LÓGICA E INTERAÇÕES -->
+  <script>
+    // Estado local da simulação
+    let currentRating = 0;
+    let totalCollected = 142;
+    let privateRetained = 12;
+
+    // Alternar entre Visão Cliente e Visão Dashboard
+    function switchTab(tab) {
+      const viewClient = document.getElementById('view-client');
+      const viewDashboard = document.getElementById('view-dashboard');
+      const btnClient = document.getElementById('btn-tab-client');
+      const btnDashboard = document.getElementById('btn-tab-dashboard');
+
+      if (tab === 'client') {
+        viewClient.classList.remove('hidden');
+        viewDashboard.classList.add('hidden');
+        btnClient.className = 'sketch-button px-4 py-1.5 text-base font-bold bg-amber-200 text-slate-900 flex items-center gap-1';
+        btnDashboard.className = 'sketch-button px-4 py-1.5 text-base font-bold bg-white text-slate-700 flex items-center gap-1';
+      } else {
+        viewClient.classList.add('hidden');
+        viewDashboard.classList.remove('hidden');
+        btnClient.className = 'sketch-button px-4 py-1.5 text-base font-bold bg-white text-slate-700 flex items-center gap-1';
+        btnDashboard.className = 'sketch-button px-4 py-1.5 text-base font-bold bg-amber-200 text-slate-900 flex items-center gap-1';
+      }
+    }
+
+    // Seleção de Estrelas na visão do cliente
+    function selectRating(stars) {
+      currentRating = stars;
+      const starIcons = document.querySelectorAll('#star-container .star-icon');
+      const label = document.getElementById('rating-label');
+      const flowPositive = document.getElementById('flow-positive');
+      const flowNegative = document.getElementById('flow-negative');
+      const flowSuccess = document.getElementById('flow-success');
+
+      // Reseta exibição dos fluxos
+      flowPositive.classList.add('hidden');
+      flowNegative.classList.add('hidden');
+      flowSuccess.classList.add('hidden');
+
+      // Atualiza visual das estrelas
+      starIcons.forEach((star, index) => {
+        if (index < stars) {
+          star.classList.remove('text-slate-300');
+          star.classList.add('text-amber-400');
+        } else {
+          star.classList.remove('text-amber-400');
+          star.classList.add('text-slate-300');
+        }
+      });
+
+      // Atualiza rótulo e exibe o fluxo correspondente
+      if (stars >= 4) {
+        label.innerText = stars === 5 ? 'Excelente! (5 de 5 estrelas)' : 'Muito bom! (4 de 5 estrelas)';
+        label.className = 'text-xs text-emerald-700 font-bold h-4 mb-2';
+        flowPositive.classList.remove('hidden');
+      } else {
+        label.innerText = `Nota ${stars} de 5 estrelas`;
+        label.className = 'text-xs text-amber-800 font-bold h-4 mb-2';
+        flowNegative.classList.remove('hidden');
+      }
+    }
+
+    // Simular Redirecionamento ao Google
+    function simulateGoogleRedirect() {
+      totalCollected++;
+      document.getElementById('dash-counter-total').innerText = totalCollected;
+      
+      const flowPositive = document.getElementById('flow-positive');
+      const flowSuccess = document.getElementById('flow-success');
+      const msg = document.getElementById('success-msg-text');
+
+      flowPositive.classList.add('hidden');
+      msg.innerText = "Redirecionando para a página oficial do Google Meu Negócio...";
+      flowSuccess.classList.remove('hidden');
+
+      showToast("Redirecionamento para o Google simulado com sucesso!");
+    }
+
+    // Enviar Feedback Privado (1 a 3 estrelas)
+    function submitPrivateFeedback() {
+      const text = document.getElementById('private-feedback-text').value.trim();
+      
+      if (!text) {
+        showToast("Por favor, escreva brevemente o motivo da sua nota.");
+        return;
+      }
+
+      totalCollected++;
+      privateRetained++;
+      document.getElementById('dash-counter-total').innerText = totalCollected;
+      document.getElementById('dash-counter-private').innerText = privateRetained;
+
+      // Atualizar no Dashboard
+      document.getElementById('dash-feedback-text').innerText = `"${text}"`;
+
+      const flowNegative = document.getElementById('flow-negative');
+      const flowSuccess = document.getElementById('flow-success');
+      const msg = document.getElementById('success-msg-text');
+
+      flowNegative.classList.add('hidden');
+      msg.innerText = "Obrigado! Sua mensagem foi enviada diretamente para a gerência.";
+      flowSuccess.classList.remove('hidden');
+
+      showToast("Feedback privado enviado! O gerente foi alertado.");
+    }
+
+    // Copiar resposta da IA
+    function copyAiResponse() {
+      const responseText = document.getElementById('ai-response-box').innerText;
+      
+      // Utilizando execCommand para compatibilidade de iframe
+      const tempInput = document.createElement('textarea');
+      tempInput.value = responseText;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempInput);
+
+      showToast("Resposta da IA copiada para a área de transferência!");
+    }
+
+    // Copiar link de avaliação
+    function copyLink() {
+      const dummyUrl = "https://aprova.app/sabor-e-arte";
+      const tempInput = document.createElement('input');
+      tempInput.value = dummyUrl;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempInput);
+
+      showToast("Link do QR Code copiado!");
+    }
+
+    // Simular abertura de conversa no WhatsApp
+    function openWhatsAppSim() {
+      showToast("Abrindo conversa com o cliente no WhatsApp...");
+    }
+
+    // Toast de notificação
+    function showToast(message) {
+      const toast = document.getElementById('toast-message');
+      toast.innerText = message;
+      toast.classList.remove('hidden');
+      setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 3500);
+    }
+  </script>
+</body>
+</html>

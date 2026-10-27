@@ -61,7 +61,7 @@ Compare o que foi implementado com a fonte de verdade:
    - Nota **≥ 4** → obrigatoriamente redireciona para o Google (`redirected_google`)
    - Nota **≤ 3** → obrigatoriamente formulário privado (`internal_feedback`)
    - Comentário **máx. 1.000 caracteres**; mínimo 10 no fluxo privado
-   - **Rate limit**: 1 envio por IP a cada 15 minutos por unidade (via tabela `accesses`)
+   - **Rate limit**: 1 envio por IP a cada 15 minutos por unidade, consultando a tabela **`reviews`** (`ip_address` + `created_at` + `outlet_id`). A tabela `accesses` serve **apenas** para a métrica de escaneamentos.
    - **Fallback de IA**: falha do Groq/Telegram não pode travar o registro do feedback
    - **Multi-tenancy**: um tenant nunca vê dados de outro
    - Fluxo privado coleta **WhatsApp opcional** (não há campo de e-mail)

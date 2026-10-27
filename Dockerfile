@@ -17,7 +17,6 @@ RUN apt-get update -qq && \
       libyaml-dev \
       pkg-config \
       libvips \
-      postgresql-client \
       vim \
     && rm -rf /var/lib/apt/lists /var/cache/apt/archives
 

@@ -23,13 +23,13 @@ Organizamos o desenvolvimento em 4 Sprints (Ciclos) curtos. Cada ciclo foca em u
 
 **Objetivo:** Ter a aplicação rodando localmente com o banco de dados configurado e os modelos criados.
 
-* \[ \] **STORY-01:** Inicializar o projeto **Ruby on Rails 8 + Docker + SQLite + Tailwind CSS**.
+* \[x\] **STORY-01:** Inicializar o projeto **Ruby on Rails 8 + Docker + SQLite + Tailwind CSS**.
 
-* \[ \] **STORY-02:** Criar as migrações/tabelas do banco a partir do nosso arquivo `schema.sql` (`Tenants`, `TenantSettings`, `Outlets`, `Reviews`, `AiSuggestions`, `Accesses`).
+* \[x\] **STORY-02:** Criar as migrações/tabelas do banco a partir do nosso arquivo `schema.sql` (`Tenants`, `TenantSettings`, `Outlets`, `Reviews`, `AiSuggestions`, `Accesses`).
 
 * \[ \] **SEED-01 (demo):** Preparar dados mínimos de demonstração (tenant, outlet, acessos, reviews e `tenant_settings` com `chat_id` do Telegram) para que o dashboard não apareça vazio.
 
-* \[ \] **STORY-03:** Criar as validações e relacionamentos nos modelos (ex: uma empresa tem muitas unidades; um review pertence a uma unidade; um acesso pertence a uma unidade).
+* \[x\] **STORY-03:** Criar as validações e relacionamentos nos modelos (ex: uma empresa tem muitas unidades; um review pertence a uma unidade; um acesso pertence a uma unidade).
 
 * \[ \] **STORY-04:** Criar uma rota de healthcheck (página simples que confirma se o banco SQLite está conectado e respondendo).
 

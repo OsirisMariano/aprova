@@ -64,8 +64,9 @@ CREATE TABLE IF NOT EXISTS ai_suggestions (
 );
 
 -- 6. Tabela Accesses (Acessos / Escaneamentos do QR Code)
--- Serve para a métrica de escaneamentos do dashboard E para o rate limit anti-spam
--- (1 envio por IP a cada 15 minutos por estabelecimento).
+-- Serve exclusivamente para a métrica de escaneamentos do dashboard.
+-- O rate limit anti-spam (1 envio por IP a cada 15 minutos) é consultado na tabela `reviews`
+-- (ip_address + created_at + outlet_id), e não nesta tabela.
 CREATE TABLE IF NOT EXISTS accesses (
     id TEXT PRIMARY KEY,
     outlet_id TEXT NOT NULL,

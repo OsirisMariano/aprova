@@ -27,6 +27,8 @@ Organizamos o desenvolvimento em 4 Sprints (Ciclos) curtos. Cada ciclo foca em u
 
 * \[ \] **STORY-02:** Criar as migrações/tabelas do banco a partir do nosso arquivo `schema.sql` (`Tenants`, `TenantSettings`, `Outlets`, `Reviews`, `AiSuggestions`, `Accesses`).
 
+* \[ \] **SEED-01 (demo):** Preparar dados mínimos de demonstração (tenant, outlet, acessos, reviews e `tenant_settings` com `chat_id` do Telegram) para que o dashboard não apareça vazio.
+
 * \[ \] **STORY-03:** Criar as validações e relacionamentos nos modelos (ex: uma empresa tem muitas unidades; um review pertence a uma unidade; um acesso pertence a uma unidade).
 
 * \[ \] **STORY-04:** Criar uma rota de healthcheck (página simples que confirma se o banco SQLite está conectado e respondendo).
@@ -45,7 +47,7 @@ Organizamos o desenvolvimento em 4 Sprints (Ciclos) curtos. Cada ciclo foca em u
 
 * \[ \] **STORY-07:** Criar a rota de recebimento do feedback privado `POST /r/:slug/feedback` que grava o comentário na tabela `reviews` com estado `pending`.
 
-* \[ \] **STORY-08:** Adicionar proteção contra spam consultando a tabela `accesses`: máximo de 1 envio por IP a cada 15 minutos por unidade (a tabela também alimenta a métrica de escaneamentos do dashboard).
+* \[ \] **STORY-08:** Adicionar proteção contra spam consultando a tabela `reviews` (`ip_address` + `created_at` + `outlet_id`): máximo de 1 envio por IP a cada 15 minutos por unidade. A tabela `accesses` continua servindo **apenas** para a métrica de escaneamentos do dashboard.
 
 ### 🤖 Sprint 3: Camada de Inteligência & Notificação (IA + Telegram)
 
@@ -69,12 +71,27 @@ Organizamos o desenvolvimento em 4 Sprints (Ciclos) curtos. Cada ciclo foca em u
 
 * \[ \] **STORY-15:** Criar o Dashboard com indicadores rápidos usando **apenas dados próprios** (Total de acessos via `accesses`, Quantidade de 4-5 estrelas redirecionadas e Quantidade de 1-3 estrelas retidas).
 
-* \[ \] **STORY-16:** Criar a caixa de entrada de feedbacks privados com o botão "Copiar sugestão da IA" e o botão **"Responder via WhatsApp"** (link `wa.me` com a sugestão da IA pré-preenchida).
+* \[ \] **STORY-16:** Criar a caixa de entrada de feedbacks privados com o botão "Copiar sugestão da IA" e o botão **"Responder via WhatsApp"** (link `wa.me` com a sugestão da IA pré-preenchida). Na demo, o botão "Marcar como respondido" não é exibido (transição de status fica para pós-demo).
 
-* \[ \] **STORY-17:** Adicionar a página de geração de QR Code para a empresa imprimir e colocar nas mesas/balcão.
+* \[ \] **STORY-17:** Adicionar a página de geração de QR Code para a empresa imprimir e colocar nas mesas/balcão. Exportação apenas em **PNG** (PDF no pós-MVP).
 
 ---
 
 ## 📅 Pós-MVP (v1.1) — Fora dos Sprints 1-4
 
 * \[ \] **STORY-18:** Integrar a **Google Places API**: card "Nota Média Google" no dashboard (Place Details) e coluna `google_place_id` em `outlets` para gerar o link oficial de avaliações automaticamente.
+
+---
+
+## 🗒️ Pós-demo / antes do lançamento real
+
+Itens adiados conscientemente para manter a demo enxuta:
+
+* \[ \] Cadastro próprio do tenant (signup) — na demo o tenant vem do seed.
+* \[ \] Pareamento do Telegram via PIN (`telegram_verification_code`) — na demo o `chat_id` vem do seed.
+* \[ \] Transição de status dos feedbacks (Pendente → Respondido → Arquivado).
+* \[ \] Regenerar sugestão da IA (`ai_suggestions` é 1:1 com `reviews`).
+* \[ \] Contagem fiel das métricas: registrar redirecionamento no clique do botão Google e criar o review já na nota 1-3★.
+* \[ \] Categoria e logotipo no cadastro do tenant.
+* \[ \] LGPD: aviso de privacidade no formulário público e política de retenção (IP e WhatsApp).
+* \[ \] Trocar alertas de Telegram por WhatsApp (Evolution API ou Cloud API).

@@ -44,7 +44,7 @@ A experiência do cliente deve ser **mobile-first**, extremamente rápida e com 
 
   * Campo de texto multilinha (*textarea*) para descrição do problema (obrigatório, mín. 10 caracteres).
 
-  * Campo opcional: **WhatsApp** para contato de retorno (canal exclusivo de contato com o cliente).
+  * Campo opcional: **WhatsApp** para contato de retorno (canal exclusivo de contato com o cliente). O número deve ser normalizado para o formato internacional `55 + DDD + número` (apenas dígitos) antes de gerar o link `wa.me`.
 
   * Botão de ação: **"Enviar Feedback Privado"**.
 
@@ -68,7 +68,7 @@ O painel administrativo e de notificações deve ser focado em agilidade operaci
 
 * Gerador automático de QR Code vinculado à empresa.
 
-* Download do arquivo em alta resolução (PNG/PDF) contendo modelo pronto de placa de mesa/balcão.
+* Download do arquivo em alta resolução **PNG** (PDF no pós-MVP) contendo modelo pronto de placa de mesa/balcão.
 
 ### 3.3. Sistema de Notificação em Tempo Real (Telegram Bot)
 
@@ -118,7 +118,7 @@ O painel administrativo e de notificações deve ser focado em agilidade operaci
 
 ### 4.2. Limites de Proteção e Segurança (Anti-Abuso)
 
-1. **Rate Limiting por IP:** Máximo de 1 envio por IP a cada 15 minutos por estabelecimento para evitar spam/flooding de feedbacks maliciosos. A verificação é feita por consulta na tabela **`accesses`** (registro gravado a cada visita à rota pública, contendo `ip_address` + `created_at` + `outlet_id`).
+1. **Rate Limiting por IP:** Máximo de 1 envio por IP a cada 15 minutos por estabelecimento para evitar spam/flooding de feedbacks maliciosos. A verificação de envio é feita por consulta na tabela **`reviews`** (`ip_address` + `created_at` + `outlet_id`). A tabela **`accesses`** serve exclusivamente para a métrica de escaneamentos (registro gravado a cada visita à rota pública, contendo `ip_address` + `created_at` + `outlet_id`).
 
 2. **Resiliência da IA (Fallback System):** Caso a API de Inteligência Artificial (Groq/Ollama) apresente timeout ou erro, o sistema envia uma mensagem padronizada no Telegram sem interromper a gravação do feedback.
 

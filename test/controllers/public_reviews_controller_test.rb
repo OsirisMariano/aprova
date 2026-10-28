@@ -132,4 +132,59 @@ class PublicReviewsControllerTest < ActionDispatch::IntegrationTest
     end
     assert_response :unprocessable_entity
   end
+
+  test "rate limit bloqueia segundo envio do mesmo IP na mesma unidade dentro de 15 minutos" do
+    ip = "203.0.113.10"
+
+    assert_difference -> { @outlet.reviews.count }, 1 do
+      post feedback_public_review_path(@outlet.slug), params: {
+        review: { rating: 2, comment: "Primeira reclamação válida para este IP." }
+      }, headers: { "REMOTE_ADDR" => ip }
+    end
+
+    # Tentativa de segundo envio de feedback privado em menos de 15 min
+    assert_no_difference -> { @outlet.reviews.count } do
+      post feedback_public_review_path(@outlet.slug), params: {
+        review: { rating: 1, comment: "Tentativa de flood da mesma pessoa." }
+      }, headers: { "REMOTE_ADDR" => ip }
+    end
+    assert_redirected_to public_review_path(@outlet.slug)
+    follow_redirect!
+    assert_includes response.body, "Tente novamente em 15 minutos"
+
+    # Tentativa de avaliação promotora pelo mesmo IP dentro de 15 min também é bloqueada
+    assert_no_difference -> { @outlet.reviews.count } do
+      post rate_public_review_path(@outlet.slug), params: { rating: 5 },
+           headers: { "REMOTE_ADDR" => ip }
+    end
+    assert_redirected_to public_review_path(@outlet.slug)
+  end
+
+  test "rate limit permite novo envio após 15 minutos ou em outra unidade" do
+    ip = "203.0.113.20"
+    @outlet.reviews.create!(
+      rating: 5,
+      action_taken: "redirected_google",
+      ip_address: ip,
+      created_at: 16.minutes.ago
+    )
+
+    # Após 15 minutos, o mesmo IP pode enviar novamente
+    assert_difference -> { @outlet.reviews.count }, 1 do
+      post rate_public_review_path(@outlet.slug), params: { rating: 4 },
+           headers: { "REMOTE_ADDR" => ip }
+    end
+
+    # Em outra unidade, o mesmo IP pode enviar imediatamente
+    outra_unidade = @tenant.outlets.create!(
+      name: "Unidade Jardins",
+      slug: "pizzaria-jardins",
+      google_place_url: "https://g.page/r/jardins/review"
+    )
+
+    assert_difference -> { outra_unidade.reviews.count }, 1 do
+      post rate_public_review_path(outra_unidade.slug), params: { rating: 5 },
+           headers: { "REMOTE_ADDR" => ip }
+    end
+  end
 end

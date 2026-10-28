@@ -1,5 +1,8 @@
 class PublicReviewsController < ApplicationController
+  RATE_LIMIT_MESSAGE = "Você já enviou uma avaliação recentemente para este local. Tente novamente em 15 minutos."
+
   before_action :set_outlet
+  before_action :enforce_rate_limit, only: %i[rate feedback]
 
   def show
     record_access
@@ -32,7 +35,7 @@ class PublicReviewsController < ApplicationController
     @review.action_taken = "internal_feedback"
     @review.status = "pending"
     @review.ip_address = client_ip
-    @rating = @review.rating || 3
+    @rating = (1..3).cover?(@review.rating) ? @review.rating : 3
 
     if @review.save
       redirect_to thank_you_public_review_path(@outlet.slug), status: :see_other
@@ -48,6 +51,12 @@ class PublicReviewsController < ApplicationController
 
   def set_outlet
     @outlet = Outlet.includes(:tenant).find_by!(slug: params[:slug].to_s.strip.downcase)
+  end
+
+  def enforce_rate_limit
+    return unless Review.rate_limited?(outlet_id: @outlet.id, ip_address: client_ip)
+
+    redirect_to public_review_path(@outlet.slug), alert: RATE_LIMIT_MESSAGE, status: :see_other
   end
 
   def feedback_params

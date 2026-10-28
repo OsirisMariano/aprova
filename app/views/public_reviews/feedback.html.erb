@@ -24,7 +24,7 @@
       </div>
     <% end %>
 
-    <%= form_with url: "/r/#{@outlet.slug}/feedback", method: :post, local: true, data: { turbo: false }, class: "mt-6 space-y-4" do %>
+    <%= form_with url: feedback_public_review_path(@outlet.slug), method: :post, local: true, data: { turbo: false }, class: "mt-6 space-y-4" do %>
       <%= hidden_field_tag "review[rating]", @rating %>
 
       <div>

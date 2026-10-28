@@ -24,6 +24,8 @@ class Review < ApplicationRecord
   validate :action_taken_matches_rating
   validate :comment_required_for_internal_feedback
 
+  before_validation :normalize_customer_contact
+
   # Regra de negócio central do produto (PRD §4.1).
   def promoter?
     rating.is_a?(Integer) && (4..5).cover?(rating)
@@ -34,6 +36,17 @@ class Review < ApplicationRecord
   end
 
   private
+
+  def normalize_customer_contact
+    digits = customer_contact.to_s.gsub(/\D/, "")
+    if digits.blank?
+      self.customer_contact = nil
+    elsif digits.start_with?("55") && digits.length >= 12
+      self.customer_contact = digits
+    else
+      self.customer_contact = "55#{digits}"
+    end
+  end
 
   def action_taken_matches_rating
     return unless rating.is_a?(Integer) && action_taken.present?

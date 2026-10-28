@@ -15,6 +15,7 @@ class ReviewTest < ActiveSupport::TestCase
     assert build_review(rating: 5).promoter?
     assert build_review(rating: 4).promoter?
     assert_not build_review(rating: 3).promoter?
+    assert_not build_review(rating: nil).promoter?
   end
 
   test "nota 1, 2 e 3 são detratoras" do
@@ -22,13 +23,21 @@ class ReviewTest < ActiveSupport::TestCase
     assert build_review(rating: 2).detractor?
     assert build_review(rating: 1).detractor?
     assert_not build_review(rating: 4).detractor?
+    assert_not build_review(rating: nil).detractor?
+  end
+
+  test "coerência rígida entre nota e action_taken (PRD §4.1)" do
+    assert_not build_review(rating: 1, action_taken: "redirected_google").valid?
+    assert_not build_review(rating: 3, action_taken: "redirected_google").valid?
+    assert_not build_review(rating: 4, action_taken: "internal_feedback", comment: "Muito bom atendimento").valid?
+    assert_not build_review(rating: 5, action_taken: "internal_feedback", comment: "Excelente experiência").valid?
   end
 
   # --- Rating ---
 
   test "rating aceita apenas inteiros de 1 a 5" do
-    assert build_review(rating: 1).valid?
-    assert build_review(rating: 5).valid?
+    assert build_review(rating: 1, action_taken: "internal_feedback", comment: "Comentário válido com mais de 10 chars").valid?
+    assert build_review(rating: 5, action_taken: "redirected_google").valid?
 
     assert_not build_review(rating: 0).valid?
     assert_not build_review(rating: 6).valid?

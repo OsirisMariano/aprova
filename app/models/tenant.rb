@@ -7,7 +7,8 @@ class Tenant < ApplicationRecord
   STATUSES = %w[active suspended trial].freeze
 
   validates :name, presence: true, length: { maximum: 150 }
-  validates :email, presence: true, uniqueness: { case_sensitive: false },
+  validates :email, presence: true, length: { maximum: 255 },
+                    uniqueness: { case_sensitive: false },
                     format: { with: URI::MailTo::EMAIL_REGEXP }
   validates :status, inclusion: { in: STATUSES }
 

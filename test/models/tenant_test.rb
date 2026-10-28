@@ -61,6 +61,15 @@ class TenantTest < ActiveSupport::TestCase
     assert_equal "123456", tenant.settings.telegram_chat_id
   end
 
+  test "não permite criar segunda configuração para o mesmo tenant" do
+    tenant, = create_tenant_with_outlet
+    TenantSetting.create!(tenant: tenant, telegram_chat_id: "123")
+    duplicada = TenantSetting.new(tenant: tenant, telegram_chat_id: "456")
+
+    assert_not duplicada.valid?
+    assert_includes duplicada.errors[:tenant_id], "has already been taken"
+  end
+
   test "destruir o tenant remove unidades e configurações" do
     tenant, outlet = create_tenant_with_outlet
     tenant.create_settings!

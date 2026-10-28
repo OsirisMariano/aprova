@@ -1,5 +1,4 @@
 class HealthController < ApplicationController
-  allow_browser versions: :all
 
   def show
     ActiveRecord::Base.connection.execute("SELECT 1")

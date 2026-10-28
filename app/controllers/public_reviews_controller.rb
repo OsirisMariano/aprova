@@ -27,10 +27,31 @@ class PublicReviewsController < ApplicationController
     end
   end
 
+  def feedback
+    @review = @outlet.reviews.build(feedback_params)
+    @review.action_taken = "internal_feedback"
+    @review.status = "pending"
+    @review.ip_address = client_ip
+    @rating = @review.rating || 3
+
+    if @review.save
+      redirect_to thank_you_public_review_path(@outlet.slug), status: :see_other
+    else
+      render :feedback, status: :unprocessable_entity
+    end
+  end
+
+  def thank_you
+  end
+
   private
 
   def set_outlet
     @outlet = Outlet.includes(:tenant).find_by!(slug: params[:slug].to_s.strip.downcase)
+  end
+
+  def feedback_params
+    params.require(:review).permit(:rating, :comment, :customer_name, :customer_contact)
   end
 
   def client_ip

@@ -74,4 +74,62 @@ class PublicReviewsControllerTest < ActionDispatch::IntegrationTest
 
     assert_redirected_to public_review_path(@outlet.slug)
   end
+
+  test "POST /r/:slug/feedback salva review internal_feedback com status pending e normaliza WhatsApp" do
+    assert_difference -> { @outlet.reviews.internal_feedback.count }, 1 do
+      post feedback_public_review_path(@outlet.slug), params: {
+        review: {
+          rating: 2,
+          comment: "A comida demorou bastante e chegou fria.",
+          customer_name: "João",
+          customer_contact: "(11) 98765-4321"
+        }
+      }, headers: { "REMOTE_ADDR" => "10.0.0.50" }
+    end
+
+    assert_redirected_to thank_you_public_review_path(@outlet.slug)
+    follow_redirect!
+    assert_response :success
+    assert_includes response.body, "Sua mensagem foi enviada diretamente para a gerência/diretoria"
+
+    review = @outlet.reviews.last
+    assert_equal 2, review.rating
+    assert_equal "internal_feedback", review.action_taken
+    assert_equal "pending", review.status
+    assert_equal "5511987654321", review.customer_contact
+    assert_equal "João", review.customer_name
+  end
+
+  test "POST /r/:slug/feedback aceita envio anônimo sem WhatsApp" do
+    assert_difference -> { @outlet.reviews.internal_feedback.count }, 1 do
+      post feedback_public_review_path(@outlet.slug), params: {
+        review: {
+          rating: 1,
+          comment: "Atendimento deixou muito a desejar hoje.",
+          customer_name: "",
+          customer_contact: ""
+        }
+      }, headers: { "REMOTE_ADDR" => "10.0.0.51" }
+    end
+
+    review = @outlet.reviews.last
+    assert_nil review.customer_contact
+    assert_equal "pending", review.status
+  end
+
+  test "POST /r/:slug/feedback rejeita comentário menor que 10 caracteres ou maior que 1000" do
+    assert_no_difference -> { @outlet.reviews.count } do
+      post feedback_public_review_path(@outlet.slug), params: {
+        review: { rating: 2, comment: "curto" }
+      }
+    end
+    assert_response :unprocessable_entity
+
+    assert_no_difference -> { @outlet.reviews.count } do
+      post feedback_public_review_path(@outlet.slug), params: {
+        review: { rating: 2, comment: "a" * 1001 }
+      }
+    end
+    assert_response :unprocessable_entity
+  end
 end

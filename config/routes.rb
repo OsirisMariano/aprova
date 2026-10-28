@@ -9,6 +9,8 @@ Rails.application.routes.draw do
   # Rota pública de avaliação (QR Code)
   get "r/:slug" => "public_reviews#show", as: :public_review
   post "r/:slug/rate" => "public_reviews#rate", as: :rate_public_review
+  post "r/:slug/feedback" => "public_reviews#feedback", as: :feedback_public_review
+  get "r/:slug/obrigado" => "public_reviews#thank_you", as: :thank_you_public_review
 
   # Render dynamic PWA files from app/views/pwa/* (remember to link manifest in application.html.erb)
   # get "manifest" => "rails/pwa#manifest", as: :pwa_manifest

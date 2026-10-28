@@ -1,0 +1,57 @@
+class Review < ApplicationRecord
+  belongs_to :outlet
+  has_one :ai_suggestion, dependent: :destroy
+
+  ACTIONS = %w[redirected_google internal_feedback].freeze
+  STATUSES = %w[pending replied archived].freeze
+
+  COMMENT_MIN_LENGTH = 10
+  COMMENT_MAX_LENGTH = 1_000
+
+  enum :action_taken, { redirected_google: "redirected_google", internal_feedback: "internal_feedback" },
+       validate: true
+  enum :status, { pending: "pending", replied: "replied", archived: "archived" },
+       default: :pending, validate: true
+
+  validates :rating, presence: true,
+                     numericality: { only_integer: true,
+                                     greater_than_or_equal_to: 1,
+                                     less_than_or_equal_to: 5 }
+  validates :comment, length: { maximum: COMMENT_MAX_LENGTH }
+  validates :customer_name, length: { maximum: 100 }, allow_blank: true
+  validates :customer_contact, length: { maximum: 100 }, allow_blank: true
+  validates :ip_address, length: { maximum: 45 }, allow_blank: true
+  validate :action_taken_matches_rating
+  validate :comment_required_for_internal_feedback
+
+  # Regra de negócio central do produto (PRD §4.1).
+  def promoter?
+    rating.is_a?(Integer) && (4..5).cover?(rating)
+  end
+
+  def detractor?
+    rating.is_a?(Integer) && (1..3).cover?(rating)
+  end
+
+  private
+
+  def action_taken_matches_rating
+    return unless rating.is_a?(Integer) && action_taken.present?
+
+    if promoter? && !redirected_google?
+      errors.add(:action_taken, "deve ser redirected_google para notas 4 ou 5")
+    elsif detractor? && !internal_feedback?
+      errors.add(:action_taken, "deve ser internal_feedback para notas de 1 a 3")
+    end
+  end
+
+  def comment_required_for_internal_feedback
+    return unless internal_feedback?
+
+    if comment.blank?
+      errors.add(:comment, "é obrigatório no feedback privado")
+    elsif comment.strip.length < COMMENT_MIN_LENGTH
+      errors.add(:comment, "deve ter no mínimo #{COMMENT_MIN_LENGTH} caracteres")
+    end
+  end
+end

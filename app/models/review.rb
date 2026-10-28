@@ -7,11 +7,23 @@ class Review < ApplicationRecord
 
   COMMENT_MIN_LENGTH = 10
   COMMENT_MAX_LENGTH = 1_000
+  RATE_LIMIT_WINDOW = 15.minutes
 
   enum :action_taken, { redirected_google: "redirected_google", internal_feedback: "internal_feedback" },
        validate: true
   enum :status, { pending: "pending", replied: "replied", archived: "archived" },
        default: :pending, validate: true
+
+  scope :recent_from_ip, ->(outlet_id, ip_address, window: RATE_LIMIT_WINDOW) {
+    where(outlet_id: outlet_id, ip_address: ip_address)
+      .where("created_at >= ?", window.ago)
+  }
+
+  def self.rate_limited?(outlet_id:, ip_address:, window: RATE_LIMIT_WINDOW)
+    return false if outlet_id.blank? || ip_address.blank?
+
+    recent_from_ip(outlet_id, ip_address, window: window).exists?
+  end
 
   validates :rating, presence: true,
                      numericality: { only_integer: true,
@@ -24,6 +36,8 @@ class Review < ApplicationRecord
   validate :action_taken_matches_rating
   validate :comment_required_for_internal_feedback
 
+  before_validation :normalize_customer_contact
+
   # Regra de negócio central do produto (PRD §4.1).
   def promoter?
     rating.is_a?(Integer) && (4..5).cover?(rating)
@@ -34,6 +48,17 @@ class Review < ApplicationRecord
   end
 
   private
+
+  def normalize_customer_contact
+    digits = customer_contact.to_s.gsub(/\D/, "")
+    if digits.blank?
+      self.customer_contact = nil
+    elsif digits.start_with?("55") && digits.length >= 12
+      self.customer_contact = digits
+    else
+      self.customer_contact = "55#{digits}"
+    end
+  end
 
   def action_taken_matches_rating
     return unless rating.is_a?(Integer) && action_taken.present?

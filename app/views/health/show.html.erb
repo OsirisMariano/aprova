@@ -1,0 +1,14 @@
+<main class="min-h-screen bg-slate-50 flex items-center justify-center p-4">
+  <div class="max-w-md w-full bg-white rounded-2xl shadow-sm border border-slate-200 p-6 text-center">
+    <div class="inline-flex items-center justify-center w-12 h-12 rounded-full mb-4 <%= @db_status == 'connected' ? 'bg-emerald-100 text-emerald-600' : 'bg-red-100 text-red-600' %>">
+      <span class="text-xl font-bold"><%= @db_status == 'connected' ? '✓' : '✕' %></span>
+    </div>
+    <h1 class="text-xl font-bold text-slate-900">Aprova Healthcheck</h1>
+    <p class="mt-2 text-sm text-slate-600">
+      Banco de dados (<%= @adapter %>):
+      <strong class="<%= @db_status == 'connected' ? 'text-emerald-600' : 'text-red-600' %>">
+        <%= @db_status %>
+      </strong>
+    </p>
+  </div>
+</main>

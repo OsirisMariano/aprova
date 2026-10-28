@@ -4,6 +4,13 @@ Rails.application.routes.draw do
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.
   # Can be used by load balancers and uptime monitors to verify that the app is live.
   get "up" => "rails/health#show", as: :rails_health_check
+  get "health" => "health#show", as: :healthcheck
+
+  # Rota pública de avaliação (QR Code)
+  get "r/:slug" => "public_reviews#show", as: :public_review
+  post "r/:slug/rate" => "public_reviews#rate", as: :rate_public_review
+  post "r/:slug/feedback" => "public_reviews#feedback", as: :feedback_public_review
+  get "r/:slug/obrigado" => "public_reviews#thank_you", as: :thank_you_public_review
 
   # Render dynamic PWA files from app/views/pwa/* (remember to link manifest in application.html.erb)
   # get "manifest" => "rails/pwa#manifest", as: :pwa_manifest

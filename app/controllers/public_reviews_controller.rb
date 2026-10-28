@@ -5,15 +5,41 @@ class PublicReviewsController < ApplicationController
     record_access
   end
 
+  def rate
+    @rating = params[:rating].to_i
+
+    unless (1..5).cover?(@rating)
+      redirect_to public_review_path(@outlet.slug), alert: "Selecione uma nota de 1 a 5 estrelas."
+      return
+    end
+
+    if @rating >= 4
+      @outlet.reviews.create!(
+        rating: @rating,
+        action_taken: "redirected_google",
+        status: "replied",
+        ip_address: client_ip
+      )
+      redirect_to @outlet.google_place_url, allow_other_host: true, status: :see_other
+    else
+      @review = @outlet.reviews.build(rating: @rating, action_taken: "internal_feedback")
+      render :feedback, status: :ok
+    end
+  end
+
   private
 
   def set_outlet
     @outlet = Outlet.includes(:tenant).find_by!(slug: params[:slug].to_s.strip.downcase)
   end
 
+  def client_ip
+    request.remote_ip.to_s.first(45)
+  end
+
   def record_access
     @outlet.accesses.create!(
-      ip_address: request.remote_ip.to_s.first(45),
+      ip_address: client_ip,
       user_agent: request.user_agent.to_s.first(255).presence
     )
   rescue StandardError => e

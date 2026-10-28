@@ -1,7 +1,13 @@
 <% content_for :title, "#{@outlet.name} — Avaliação | Aprova" %>
 
-<main class="min-h-screen bg-slate-50 flex flex-col items-center justify-center p-4">
+<main class="min-h-screen bg-slate-50 flex flex-col items-center justify-center p-4" data-controller="rating">
   <div class="w-full max-w-md bg-white rounded-3xl shadow-sm border border-slate-200 p-6 sm:p-8 text-center">
+    <% if flash[:alert].present? %>
+      <div class="mb-4 rounded-xl bg-red-50 border border-red-200 p-3 text-xs font-medium text-red-700">
+        <%= flash[:alert] %>
+      </div>
+    <% end %>
+
     <% if @outlet.logo_url.present? %>
       <div class="mb-4 flex justify-center">
         <img src="<%= @outlet.logo_url %>" alt="<%= @outlet.name %>" class="w-20 h-20 rounded-full object-cover border border-slate-200 shadow-xs">
@@ -19,7 +25,7 @@
       <%= @outlet.name %>
     </h1>
 
-    <div class="mt-6 pt-6 border-t border-slate-100">
+    <%= form_with url: rate_public_review_path(@outlet.slug), method: :post, local: true, data: { turbo: false, rating_target: "form" }, class: "mt-6 pt-6 border-t border-slate-100" do %>
       <h2 class="text-lg font-medium text-slate-800">
         Como foi sua experiência hoje?
       </h2>
@@ -30,8 +36,11 @@
       <div class="mt-6 flex items-center justify-center gap-2 sm:gap-3" role="group" aria-label="Avaliação de 1 a 5 estrelas">
         <% (1..5).each do |star| %>
           <button
-            type="button"
+            type="submit"
+            name="rating"
+            value="<%= star %>"
             data-star="<%= star %>"
+            data-rating-target="starButton"
             aria-label="<%= star %> <%= star == 1 ? 'estrela' : 'estrelas' %>"
             class="star-btn group p-2 rounded-xl transition transform active:scale-95 hover:bg-amber-50 focus:outline-none focus:ring-2 focus:ring-amber-400"
           >
@@ -42,7 +51,16 @@
           </button>
         <% end %>
       </div>
-    </div>
+
+      <div data-rating-target="promoterBox" class="hidden mt-6 p-4 rounded-2xl bg-emerald-50 border border-emerald-200">
+        <p class="text-sm font-semibold text-emerald-800">
+          Que ótimo! Ficamos muito felizes.
+        </p>
+        <button type="submit" class="mt-3 w-full inline-flex items-center justify-center rounded-xl bg-emerald-600 px-4 py-3 text-sm font-semibold text-white shadow-xs hover:bg-emerald-500">
+          Avaliar no Google
+        </button>
+      </div>
+    <% end %>
   </div>
 
   <footer class="mt-6 text-center text-xs text-slate-400">

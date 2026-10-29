@@ -1,12 +1,17 @@
 class ReviewFeedbackJob < ApplicationJob
   queue_as :default
 
+  FALLBACK_MODEL = "fallback-padrao"
+  FALLBACK_SENTIMENT = "indefinido"
+  FALLBACK_TEXT = "Olá! Lamentamos que sua experiência não tenha sido satisfatória. " \
+                  "Obrigado por compartilhar seu feedback. Nossa equipe vai analisar o ocorrido " \
+                  "e entrar em contato para ajudar a resolver a situação."
+
   def perform(review_id)
     review = Review.includes(outlet: { tenant: :settings }).find(review_id)
     return unless review.detractor? && review.internal_feedback?
 
-    result = ai_responder.call(comment: review.comment)
-    return unless result.success?
+    result = generate_response(review.comment)
 
     suggestion = review.ai_suggestion || review.build_ai_suggestion
     suggestion.update!(
@@ -20,9 +25,31 @@ class ReviewFeedbackJob < ApplicationJob
     return if chat_id.blank?
 
     telegram_notifier(chat_id).call(notification_text(review, suggestion))
+  rescue StandardError => e
+    Rails.logger.warn("Falha no processamento do feedback ##{review_id}: #{e.class}: #{e.message}")
   end
 
   private
+
+  def generate_response(comment)
+    result = ai_responder.call(comment: comment)
+    return result if result.success?
+
+    Rails.logger.warn("IA indisponível para feedback: #{result.error}")
+    fallback_result
+  rescue StandardError => e
+    Rails.logger.warn("Erro ao chamar IA para feedback: #{e.class}: #{e.message}")
+    fallback_result
+  end
+
+  def fallback_result
+    GroqResponder::Result.new(
+      success?: true,
+      text: FALLBACK_TEXT,
+      model_used: FALLBACK_MODEL,
+      sentiment_detected: FALLBACK_SENTIMENT
+    )
+  end
 
   def ai_responder
     GroqResponder.new

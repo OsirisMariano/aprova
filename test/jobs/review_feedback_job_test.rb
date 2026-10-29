@@ -31,6 +31,24 @@ class ReviewFeedbackJobTest < ActiveJob::TestCase
     end
   end
 
+  class FailedResponder
+    def initialize(raises: false)
+      @raises = raises
+    end
+
+    def call(comment:)
+      raise Timeout::Error, "serviço de IA indisponível" if @raises
+
+      GroqResponder::Result.new(success?: false, error: "resposta simulada indisponível")
+    end
+  end
+
+  class FailingNotifier
+    def call(*)
+      raise Timeout::Error, "Telegram indisponível"
+    end
+  end
+
   class TestReviewFeedbackJob < ReviewFeedbackJob
     def initialize(responder:, notifier:)
       @responder = responder
@@ -113,5 +131,34 @@ class ReviewFeedbackJobTest < ActiveJob::TestCase
     end
 
     assert_not_nil @review.reload.ai_suggestion
+  end
+
+  test "usa mensagem padrão quando a IA retorna falha e ainda envia Telegram" do
+    notifier = SuccessfulNotifier.new(chat_id: "123456")
+    job = TestReviewFeedbackJob.new(responder: FailedResponder.new, notifier: notifier)
+
+    job.perform(@review.id)
+
+    suggestion = @review.reload.ai_suggestion
+    assert_equal ReviewFeedbackJob::FALLBACK_MODEL, suggestion.model_used
+    assert_equal ReviewFeedbackJob::FALLBACK_SENTIMENT, suggestion.sentiment_detected
+    assert_equal ReviewFeedbackJob::FALLBACK_TEXT, suggestion.suggested_text
+    assert_includes notifier.text, ReviewFeedbackJob::FALLBACK_TEXT
+  end
+
+  test "usa mensagem padrão quando a IA lança exceção" do
+    notifier = SuccessfulNotifier.new(chat_id: "123456")
+    job = TestReviewFeedbackJob.new(responder: FailedResponder.new(raises: true), notifier: notifier)
+
+    assert_nothing_raised { job.perform(@review.id) }
+
+    assert_equal ReviewFeedbackJob::FALLBACK_MODEL, @review.reload.ai_suggestion.model_used
+  end
+
+  test "não propaga falha do Telegram depois de salvar a sugestão" do
+    job = TestReviewFeedbackJob.new(responder: SuccessfulResponder.new, notifier: FailingNotifier.new)
+
+    assert_nothing_raised { job.perform(@review.id) }
+    assert_equal "simulated-llama3", @review.reload.ai_suggestion.model_used
   end
 end

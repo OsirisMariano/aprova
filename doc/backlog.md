@@ -6,7 +6,7 @@
 * **Stack:** Ruby on Rails 8 + Docker + SQLite + Tailwind CSS
 * **Canal de contato com o cliente:** WhatsApp (campo opcional + botão `wa.me` no painel)
 * **Notificações:** Telegram Bot API | **IA:** Groq API (Llama 3) com fallback
-* **Rate limit anti-spam:** via tabela `accesses` (IP + timestamp)
+* **Rate limit anti-spam:** via tabela `reviews` (IP + timestamp + unidade)
 * **Google Places API:** **fora do MVP** → pós-MVP (STORY-18)
 
 Organizamos o desenvolvimento em 4 Sprints (Ciclos) curtos. Cada ciclo foca em uma camada funcional do produto.
@@ -27,35 +27,37 @@ Organizamos o desenvolvimento em 4 Sprints (Ciclos) curtos. Cada ciclo foca em u
 
 * \[x\] **STORY-02:** Criar as migrações/tabelas do banco a partir do nosso arquivo `schema.sql` (`Tenants`, `TenantSettings`, `Outlets`, `Reviews`, `AiSuggestions`, `Accesses`).
 
-* \[ \] **SEED-01 (demo):** Preparar dados mínimos de demonstração (tenant, outlet, acessos, reviews e `tenant_settings` com `chat_id` do Telegram) para que o dashboard não apareça vazio.
+* \[x\] **SEED-01 (demo):** Preparar dados mínimos de demonstração (tenant, outlet, acessos, reviews e `tenant_settings` com `chat_id` do Telegram) para que o dashboard não apareça vazio.
 
 * \[x\] **STORY-03:** Criar as validações e relacionamentos nos modelos (ex: uma empresa tem muitas unidades; um review pertence a uma unidade; um acesso pertence a uma unidade).
 
-* \[ \] **STORY-04:** Criar uma rota de healthcheck (página simples que confirma se o banco SQLite está conectado e respondendo).
+* \[x\] **STORY-04:** Criar uma rota de healthcheck (página simples que confirma se o banco SQLite está conectado e respondendo).
 
 ### 📱 Sprint 2: A Rota Pública de Avaliação (Jornada do Cliente)
 
 **Objetivo:** Fazer o cliente conseguir escanear o QR Code, avaliar com estrelas e ser direcionado corretamente.
 
-* \[ \] **STORY-05:** Criar a rota pública `GET /r/:slug` que busca a unidade pelo slug e exibe a tela mobile de avaliação de 5 estrelas (registrando o acesso na tabela `accesses` para a métrica de escaneamentos).
+* \[x\] **STORY-05:** Criar a rota pública `GET /r/:slug` que busca a unidade pelo slug e exibe a tela mobile de avaliação de 5 estrelas (registrando o acesso na tabela `accesses` para a métrica de escaneamentos).
 
-* \[ \] **STORY-06:** Implementar a lógica de direcionamento por nota no submit do formulário:
+* \[x\] **STORY-06:** Implementar a lógica de direcionamento por nota no submit do formulário:
 
   * Se 4 ou 5 estrelas: Salva o registro no banco com ação `redirected_google` e redireciona para o `google_place_url`.
 
   * Se 1, 2 ou 3 estrelas: Abre a tela para o cliente digitar o comentário e o **WhatsApp** (opcional) para retorno.
 
-* \[ \] **STORY-07:** Criar a rota de recebimento do feedback privado `POST /r/:slug/feedback` que grava o comentário na tabela `reviews` com estado `pending`.
+* \[x\] **STORY-07:** Criar a rota de recebimento do feedback privado `POST /r/:slug/feedback` que grava o comentário na tabela `reviews` com estado `pending`.
 
-* \[ \] **STORY-08:** Adicionar proteção contra spam consultando a tabela `reviews` (`ip_address` + `created_at` + `outlet_id`): máximo de 1 envio por IP a cada 15 minutos por unidade. A tabela `accesses` continua servindo **apenas** para a métrica de escaneamentos do dashboard.
+* \[x\] **STORY-08:** Adicionar proteção contra spam consultando a tabela `reviews` (`ip_address` + `created_at` + `outlet_id`): máximo de 1 envio por IP a cada 15 minutos por unidade. A tabela `accesses` continua servindo **apenas** para a métrica de escaneamentos do dashboard.
 
 ### 🤖 Sprint 3: Camada de Inteligência & Notificação (IA + Telegram)
 
 > **Objetivo:** Quando chegar uma reclamação, avisar o dono no Telegram com uma sugestão de resposta gerada por IA.
 
-* \[ \] **STORY-09:** Criar a integração com o Bot do Telegram (envio de mensagem HTTP POST simples para a API do Telegram).
+* \[x\] **STORY-09:** Criar a integração com o Bot do Telegram (envio de mensagem HTTP POST simples para a API do Telegram).
 
-* \[ \] **STORY-10:** Criar a integração com a API da Groq (ou Ollama local) para processar o comentário do cliente e retornar um texto de resposta empático.
+* \[x\] **STORY-10:** Criar a integração com a API da Groq (ou Ollama local) para processar o comentário do cliente e retornar um texto de resposta empático.
+
+> **Observação da demo:** nesta etapa a integração da STORY-10 usa respostas simuladas, sem chamadas a APIs de terceiros. A integração real com Groq/Ollama será habilitada posteriormente, mediante configuração segura da credencial e validação do ambiente.
 
 * \[ \] **STORY-11:** Unir os fluxos em segundo plano (*Background Job*): ao salvar uma nota $\le 3$, chama a IA, gera a sugestão na tabela `ai_suggestions` e dispara o alerta no Telegram com o texto pronto.
 

@@ -76,15 +76,17 @@ class PublicReviewsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "POST /r/:slug/feedback salva review internal_feedback com status pending e normaliza WhatsApp" do
-    assert_difference -> { @outlet.reviews.internal_feedback.count }, 1 do
-      post feedback_public_review_path(@outlet.slug), params: {
-        review: {
-          rating: 2,
-          comment: "A comida demorou bastante e chegou fria.",
-          customer_name: "João",
-          customer_contact: "(11) 98765-4321"
-        }
-      }, headers: { "REMOTE_ADDR" => "10.0.0.50" }
+    assert_enqueued_jobs 1, only: ReviewFeedbackJob do
+      assert_difference -> { @outlet.reviews.internal_feedback.count }, 1 do
+        post feedback_public_review_path(@outlet.slug), params: {
+          review: {
+            rating: 2,
+            comment: "A comida demorou bastante e chegou fria.",
+            customer_name: "João",
+            customer_contact: "(11) 98765-4321"
+          }
+        }, headers: { "REMOTE_ADDR" => "10.0.0.50" }
+      end
     end
 
     assert_redirected_to thank_you_public_review_path(@outlet.slug)

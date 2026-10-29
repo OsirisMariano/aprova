@@ -59,7 +59,7 @@ Organizamos o desenvolvimento em 4 Sprints (Ciclos) curtos. Cada ciclo foca em u
 
 > **Observação da demo:** nesta etapa a integração da STORY-10 usa respostas simuladas, sem chamadas a APIs de terceiros. A integração real com Groq/Ollama será habilitada posteriormente, mediante configuração segura da credencial e validação do ambiente.
 
-* \[ \] **STORY-11:** Unir os fluxos em segundo plano (*Background Job*): ao salvar uma nota $\le 3$, chama a IA, gera a sugestão na tabela `ai_suggestions` e dispara o alerta no Telegram com o texto pronto.
+* \[x\] **STORY-11:** Unir os fluxos em segundo plano (*Background Job*): ao salvar uma nota $\le 3$, chama a IA, gera a sugestão na tabela `ai_suggestions` e dispara o alerta no Telegram com o texto pronto.
 
 * \[ \] **STORY-12:** Adicionar *fallback*: se a IA falhar ou estiver sem internet, enviar uma mensagem padrão no Telegram para não travar a aplicação.
 

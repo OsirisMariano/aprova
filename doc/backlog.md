@@ -61,7 +61,7 @@ Organizamos o desenvolvimento em 4 Sprints (Ciclos) curtos. Cada ciclo foca em u
 
 * \[x\] **STORY-11:** Unir os fluxos em segundo plano (*Background Job*): ao salvar uma nota $\le 3$, chama a IA, gera a sugestão na tabela `ai_suggestions` e dispara o alerta no Telegram com o texto pronto.
 
-* \[ \] **STORY-12:** Adicionar *fallback*: se a IA falhar ou estiver sem internet, enviar uma mensagem padrão no Telegram para não travar a aplicação.
+* \[x\] **STORY-12:** Adicionar *fallback*: se a IA falhar ou estiver sem internet, enviar uma mensagem padrão no Telegram para não travar a aplicação.
 
 ## 📊 Sprint 4: Painel do Empresário (Dashboard Admin)
 

@@ -38,6 +38,7 @@ class PublicReviewsController < ApplicationController
     @rating = (1..3).cover?(@review.rating) ? @review.rating : 3
 
     if @review.save
+      ReviewFeedbackJob.perform_later(@review.id)
       redirect_to thank_you_public_review_path(@outlet.slug), status: :see_other
     else
       render :feedback, status: :unprocessable_entity

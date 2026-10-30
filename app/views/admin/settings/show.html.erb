@@ -1,0 +1,53 @@
+<% content_for :title, "Configurações | Aprova" %>
+
+<main class="mx-auto max-w-3xl p-6">
+  <% if flash[:notice] %>
+    <p class="mb-4 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-700"><%= flash[:notice] %></p>
+  <% end %>
+
+  <div class="flex items-center justify-between">
+    <div>
+      <h1 class="text-2xl font-bold text-slate-900">Configurações</h1>
+      <p class="text-sm text-slate-500">Configure seu negócio e as integrações.</p>
+    </div>
+    <%= link_to "Voltar ao painel", admin_root_path, class: "text-sm font-medium text-indigo-600 hover:text-indigo-800" %>
+  </div>
+
+  <section class="mt-6 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+    <h2 class="text-lg font-semibold text-slate-900">Telegram</h2>
+    <p class="mt-1 text-sm text-slate-500">Informe o ID do chat ou grupo que receberá os alertas de feedback.</p>
+
+    <% if @settings.errors.any? %>
+      <ul class="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">
+        <% @settings.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    <% end %>
+
+    <%= form_with model: @settings, url: admin_settings_path, method: :patch, class: "mt-4 space-y-4", data: { turbo: false } do |form| %>
+      <div>
+        <%= form.label :telegram_chat_id, "Chat ID do Telegram", class: "block text-sm font-medium text-slate-700" %>
+        <%= form.text_field :telegram_chat_id, placeholder: "Ex.: -1001234567890", maxlength: 50, class: "mt-1 w-full rounded-lg border border-slate-300 px-3 py-2" %>
+      </div>
+      <%= form.submit "Salvar configurações", class: "rounded-lg bg-indigo-600 px-4 py-2 font-semibold text-white hover:bg-indigo-700" %>
+    <% end %>
+  </section>
+
+  <section class="mt-6 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+    <h2 class="text-lg font-semibold text-slate-900">Unidades</h2>
+    <p class="mt-1 text-sm text-slate-500">Configure o link de avaliações do Google para cada unidade.</p>
+
+    <ul class="mt-4 divide-y divide-slate-100">
+      <% @outlets.each do |outlet| %>
+        <li class="flex items-center justify-between gap-4 py-4">
+          <div>
+            <h3 class="font-medium text-slate-900"><%= outlet.name %></h3>
+            <p class="mt-1 break-all text-xs text-slate-500"><%= outlet.google_place_url %></p>
+          </div>
+          <%= link_to "Editar", edit_admin_outlet_path(outlet), class: "shrink-0 rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50" %>
+        </li>
+      <% end %>
+    </ul>
+  </section>
+</main>

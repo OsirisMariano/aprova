@@ -14,6 +14,7 @@ Rails.application.routes.draw do
     root "dashboard#show"
     resource :settings, only: %i[show update]
     resources :outlets, only: %i[edit update]
+    resources :feedbacks, only: %i[index show]
   end
 
   # Rota pública de avaliação (QR Code)

@@ -9,6 +9,7 @@ class Outlet < ApplicationRecord
                    format: { with: /\A[a-z0-9]+(?:-[a-z0-9]+)*\z/,
                              message: "deve conter apenas letras minúsculas, números e hífens" }
   validates :google_place_url, presence: true
+  validate :google_place_url_is_http
 
   before_validation :normalize_slug
 
@@ -16,5 +17,16 @@ class Outlet < ApplicationRecord
 
   def normalize_slug
     self.slug = slug.to_s.strip.downcase
+  end
+
+  def google_place_url_is_http
+    return if google_place_url.blank?
+
+    uri = URI.parse(google_place_url)
+    return if uri.is_a?(URI::HTTP) && uri.host.present?
+
+    errors.add(:google_place_url, "deve ser uma URL HTTP ou HTTPS válida")
+  rescue URI::InvalidURIError
+    errors.add(:google_place_url, "deve ser uma URL HTTP ou HTTPS válida")
   end
 end

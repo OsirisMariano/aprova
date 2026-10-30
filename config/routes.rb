@@ -12,6 +12,8 @@ Rails.application.routes.draw do
   delete "logout" => "admin/sessions#destroy"
   namespace :admin do
     root "dashboard#show"
+    resource :settings, only: %i[show update]
+    resources :outlets, only: %i[edit update]
   end
 
   # Rota pública de avaliação (QR Code)

@@ -10,6 +10,9 @@
       <h1 class="text-2xl font-bold text-slate-900"><%= current_tenant.name %></h1>
       <p class="text-sm text-slate-500">Área administrativa</p>
     </div>
-    <%= button_to "Sair", logout_path, method: :delete, class: "rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50" %>
+    <div class="flex gap-3">
+      <%= link_to "Configurações", admin_settings_path, class: "rounded-lg bg-indigo-600 px-3 py-2 text-sm font-medium text-white hover:bg-indigo-700" %>
+      <%= button_to "Sair", logout_path, method: :delete, class: "rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50" %>
+    </div>
   </div>
 </main>

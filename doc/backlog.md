@@ -67,7 +67,7 @@ Organizamos o desenvolvimento em 4 Sprints (Ciclos) curtos. Cada ciclo foca em u
 
 > **Objetivo:** O dono do negócio conseguir se logar, ver métricas, ler feedbacks e baixar o QR Code.
 
-* \[ \] **STORY-13:** Implementar autenticação simples (login e senha para o Tenant).
+* \[x\] **STORY-13:** Implementar autenticação simples (login e senha para o Tenant).
 
 * \[ \] **STORY-14:** Criar a tela de Onboarding/Configurações (onde o dono insere o link do Google Place e vincula o Telegram).
 

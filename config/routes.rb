@@ -6,6 +6,14 @@ Rails.application.routes.draw do
   get "up" => "rails/health#show", as: :rails_health_check
   get "health" => "health#show", as: :healthcheck
 
+  # Área administrativa do tenant
+  get "login" => "admin/sessions#new"
+  post "login" => "admin/sessions#create"
+  delete "logout" => "admin/sessions#destroy"
+  namespace :admin do
+    root "dashboard#show"
+  end
+
   # Rota pública de avaliação (QR Code)
   get "r/:slug" => "public_reviews#show", as: :public_review
   post "r/:slug/rate" => "public_reviews#rate", as: :rate_public_review

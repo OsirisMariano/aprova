@@ -11,6 +11,7 @@
       <p class="text-sm text-slate-500">Painel de indicadores</p>
     </div>
     <div class="flex gap-3">
+      <%= link_to "Caixa de entrada", admin_feedbacks_path, class: "rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50" %>
       <%= link_to "Configurações", admin_settings_path, class: "rounded-lg bg-indigo-600 px-3 py-2 text-sm font-medium text-white hover:bg-indigo-700" %>
       <%= button_to "Sair", logout_path, method: :delete, class: "rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50" %>
     </div>

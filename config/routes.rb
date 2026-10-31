@@ -13,7 +13,11 @@ Rails.application.routes.draw do
   namespace :admin do
     root "dashboard#show"
     resource :settings, only: %i[show update]
-    resources :outlets, only: %i[edit update]
+    resources :outlets, only: %i[edit update] do
+      resource :qr_code, only: %i[show] do
+        get :download, on: :member
+      end
+    end
     resources :feedbacks, only: %i[index show]
   end
 

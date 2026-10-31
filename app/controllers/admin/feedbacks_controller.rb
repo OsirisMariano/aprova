@@ -5,7 +5,7 @@ class Admin::FeedbacksController < Admin::BaseController
     @feedbacks = Review
                  .includes(:ai_suggestion, :outlet)
                  .where(outlet_id: outlet_ids)
-                 .where(action_taken: :internal_feedback)
+                 .where(action_taken: :internal_feedback, status: :pending)
                  .order(created_at: :desc)
   end
 

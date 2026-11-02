@@ -1,5 +1,4 @@
 class HealthController < ApplicationController
-
   def show
     ActiveRecord::Base.connection.execute("SELECT 1")
     @db_status = "connected"

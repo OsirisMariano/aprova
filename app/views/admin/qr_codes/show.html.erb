@@ -5,12 +5,12 @@
     <p class="mb-4 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-700"><%= flash[:notice] %></p>
   <% end %>
 
-  <div class="flex items-center justify-between">
+  <div class="flex items-center justify-between gap-4">
     <div>
       <h1 class="text-2xl font-bold text-slate-900">QR Code</h1>
       <p class="text-sm text-slate-500"><%= @outlet.name %></p>
     </div>
-    <div class="flex gap-3">
+    <div class="flex shrink-0 gap-3">
       <%= link_to "Voltar às configurações", admin_settings_path, class: "rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50" %>
       <%= link_to "Voltar ao painel", admin_root_path, class: "rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50" %>
     </div>
@@ -18,13 +18,14 @@
 
   <section class="mt-6 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
     <div class="text-center">
-      <div class="mx-auto inline-block rounded-lg border border-slate-200 bg-white p-4">
-        <%= raw @qr.as_svg(module_size: 6, standalone: true) %>
+      <h2 class="text-lg font-semibold text-slate-900">Placa pronta para impressão</h2>
+      <p class="mt-1 text-sm text-slate-500">Baixe o PNG em alta resolução e coloque nas mesas ou no balcão.</p>
+      <div class="mx-auto mt-6 max-w-md overflow-hidden rounded-lg border border-slate-200 bg-white">
+        <%= image_tag @plate.svg_data_uri, alt: "Placa com QR Code para avaliação", class: "h-auto w-full" %>
       </div>
       <p class="mt-4 break-all text-sm text-slate-600"><%= @public_url %></p>
-      <p class="mt-2 text-xs text-slate-400">Aponte a câmera para avaliar no estabelecimento</p>
       <div class="mt-6">
-        <%= link_to "Baixar PNG", download_admin_outlet_qr_code_path(@outlet), class: "rounded-lg bg-indigo-600 px-4 py-2 font-semibold text-white hover:bg-indigo-700" %>
+        <%= link_to "Baixar placa em PNG", download_admin_outlet_qr_code_path(@outlet), class: "rounded-lg bg-indigo-600 px-4 py-2 font-semibold text-white hover:bg-indigo-700" %>
       </div>
     </div>
   </section>

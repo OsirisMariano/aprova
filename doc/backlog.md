@@ -67,15 +67,15 @@ Organizamos o desenvolvimento em 4 Sprints (Ciclos) curtos. Cada ciclo foca em u
 
 > **Objetivo:** O dono do negócio conseguir se logar, ver métricas, ler feedbacks e baixar o QR Code.
 
-* \[ \] **STORY-13:** Implementar autenticação simples (login e senha para o Tenant).
+* \[x\] **STORY-13:** Implementar autenticação simples (login e senha para o Tenant).
 
-* \[ \] **STORY-14:** Criar a tela de Onboarding/Configurações (onde o dono insere o link do Google Place e vincula o Telegram).
+* \[x\] **STORY-14:** Criar a tela de Onboarding/Configurações (onde o dono insere o link do Google Place e vincula o Telegram).
 
-* \[ \] **STORY-15:** Criar o Dashboard com indicadores rápidos usando **apenas dados próprios** (Total de acessos via `accesses`, Quantidade de 4-5 estrelas redirecionadas e Quantidade de 1-3 estrelas retidas).
+* \[x\] **STORY-15:** Criar o Dashboard com indicadores rápidos usando **apenas dados próprios** (Total de acessos via `accesses`, Quantidade de 4-5 estrelas redirecionadas e Quantidade de 1-3 estrelas retidas).
 
-* \[ \] **STORY-16:** Criar a caixa de entrada de feedbacks privados com o botão "Copiar sugestão da IA" e o botão **"Responder via WhatsApp"** (link `wa.me` com a sugestão da IA pré-preenchida). Na demo, o botão "Marcar como respondido" não é exibido (transição de status fica para pós-demo).
+* \[x\] **STORY-16:** Criar a caixa de entrada de feedbacks privados com o botão "Copiar sugestão da IA" e o botão **"Responder via WhatsApp"** (link `wa.me` com a sugestão da IA pré-preenchida). Na demo, o botão "Marcar como respondido" não é exibido (transição de status fica para pós-demo).
 
-* \[ \] **STORY-17:** Adicionar a página de geração de QR Code para a empresa imprimir e colocar nas mesas/balcão. Exportação apenas em **PNG** (PDF no pós-MVP).
+* \[x\] **STORY-17:** Adicionar a página de geração de QR Code para a empresa imprimir e colocar nas mesas/balcão. Exportação apenas em **PNG** (PDF no pós-MVP).
 
 ---
 

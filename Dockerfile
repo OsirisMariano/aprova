@@ -11,6 +11,7 @@ RUN apt-get update -qq && \
     apt-get install --no-install-recommends -y \
       build-essential \
       curl \
+      fonts-dejavu-core \
       git \
       libsqlite3-dev \
       sqlite3 \

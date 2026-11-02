@@ -1,0 +1,29 @@
+{
+  "ignored_warnings": [
+    {
+      "warning_type": "Redirect",
+      "warning_code": 18,
+      "fingerprint": "15e343e337132c70ef1268dbb88c50a0ec50c10c668849ece6f6673daf610e6e",
+      "check_name": "Redirect",
+      "message": "Possible unprotected redirect",
+      "file": "app/controllers/public_reviews_controller.rb",
+      "line": 26,
+      "link": "https://brakemanscanner.org/docs/warning_types/redirect/",
+      "code": "redirect_to(Outlet.includes(:tenant).find_by!(:slug => params[:slug].to_s.strip.downcase).google_place_url, :allow_other_host => true, :status => :see_other)",
+      "render_path": null,
+      "location": {
+        "type": "method",
+        "class": "PublicReviewsController",
+        "method": "rate"
+      },
+      "user_input": "Outlet.includes(:tenant).find_by!(:slug => params[:slug].to_s.strip.downcase).google_place_url",
+      "confidence": "Weak",
+      "cwe_id": [
+        601
+      ],
+      "note": "Redirecionamento externo intencional e obrigatório para notas 4-5. O destino é configurado pelo tenant autenticado e validado como URL HTTP(S)."
+    }
+  ],
+  "updated": "2026-11-02T00:00:00Z",
+  "brakeman_version": "8.1.0"
+}

@@ -79,6 +79,12 @@ Organizamos o desenvolvimento em 4 Sprints (Ciclos) curtos. Cada ciclo foca em u
 
 ---
 
+
+## 🧭 Sprint 5: Refinamento de UI e Operação
+
+* [ ] **STORY-19:** Criar layout administrativo com sidebar, header e gráfico de acessos dos últimos 30 dias (SVG server-side, sem dependências) — [#24](https://github.com/OsirisMariano/aprova/issues/24).
+* [ ] **STORY-20:** Implementar transição de status dos feedbacks (Pendente → Respondido → Arquivado) com abas de filtro na caixa de entrada — [#25](https://github.com/OsirisMariano/aprova/issues/25).
+
 ## 📅 Pós-MVP (v1.1) — Fora dos Sprints 1-4
 
 * \[ \] **STORY-18:** Integrar a **Google Places API**: card "Nota Média Google" no dashboard (Place Details) e coluna `google_place_id` em `outlets` para gerar o link oficial de avaliações automaticamente.

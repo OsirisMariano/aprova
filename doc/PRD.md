@@ -97,9 +97,9 @@ O painel administrativo e de notificações deve ser focado em agilidade operaci
 * **Caixa de Entrada de Feedbacks:**
 
   * Listagem cronológica dos feedbacks privados com status (*Pendente*, *Respondido*, *Arquivado*).
-
+  * Abas de filtro por status (*Pendentes*, *Respondidos*, *Arquivados*) na caixa de entrada.
+  * Botões de ação **"Marcar como respondido"** e **"Arquivar"** para transição de status a partir de pendentes.
   * Botão para regerar ou copiar a sugestão de resposta criada pela IA.
-
   * Botão **"Responder via WhatsApp"**: abre uma conversa com o cliente (link `wa.me` com o número informado) com a sugestão da IA já pré-preenchida no texto da mensagem.
 
 ## 4. Regras de Negócio e Limites de Sistema

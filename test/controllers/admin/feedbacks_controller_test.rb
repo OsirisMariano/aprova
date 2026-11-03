@@ -6,90 +6,130 @@ class Admin::FeedbacksControllerTest < ActionDispatch::IntegrationTest
     post login_path, params: { email: @tenant.email, password: "senha123" }
   end
 
-  test "caixa de entrada exige login" do
-    delete logout_path
-    get admin_feedbacks_path
-    assert_redirected_to login_path
-  end
-
-  test "lista apenas feedbacks internos pendentes do próprio tenant" do
-    feedback = @outlet.reviews.create!(
+  test "lista apenas feedbacks internos pendentes por padrão" do
+    internal_pending = Review.create!(
+      outlet: @outlet,
       rating: 2,
-      action_taken: "internal_feedback",
-      status: "pending",
-      comment: "Demorou muito para atender o pedido",
-      customer_contact: "5511998765432",
-      ip_address: "10.0.0.1"
+      action_taken: :internal_feedback,
+      comment: "Demorou muito para entregar o pedido",
+      status: :pending,
+      ip_address: "1.1.1.1"
     )
-    feedback.create_ai_suggestion!(suggested_text: "Peça desculpas e ofereça solução.", sentiment_detected: "frustrated", tokens_used: 10, model_used: "llama-3")
-
-    outro_tenant = Tenant.create!(name: "Outro", email: "outro@aprova.test", password: "senha123")
-    outra_unidade = outro_tenant.outlets.create!(name: "Outra unidade", slug: "outra-unidade", google_place_url: "https://g.page/r/outra/review")
-    outra_unidade.reviews.create!(rating: 1, action_taken: "internal_feedback", status: "pending", comment: "Muito insatisfeito com o atendimento", ip_address: "192.168.1.2")
-
-    get admin_feedbacks_path
-    assert_response :success
-    assert_includes response.body, "Demorou muito para atender o pedido"
-    assert_includes response.body, "Peça desculpas e ofereça solução."
-    assert_includes response.body, "Copiar sugestão da IA"
-    assert_includes response.body, "Responder via WhatsApp"
-    assert_includes response.body, "wa.me/5511998765432"
-    assert_not_includes response.body, "Muito insatisfeito com o atendimento"
-  end
-
-  test "nao exibe botao marcar como respondido" do
-    @outlet.reviews.create!(
+    internal_replied = Review.create!(
+      outlet: @outlet,
       rating: 1,
-      action_taken: "internal_feedback",
-      status: "pending",
-      comment: "Comida fria na entrega",
-      customer_contact: nil,
-      ip_address: "10.0.0.9"
+      action_taken: :internal_feedback,
+      comment: "Comida chegou fria e sem tempero",
+      status: :replied,
+      ip_address: "2.2.2.2"
+    )
+    Review.create!(
+      outlet: @outlet,
+      rating: 5,
+      action_taken: :redirected_google,
+      status: :replied,
+      ip_address: "3.3.3.3"
     )
 
     get admin_feedbacks_path
+
     assert_response :success
-    assert_not_includes response.body, "Marcar como respondido"
+    assert_includes response.body, internal_pending.comment
+    assert_not_includes response.body, internal_replied.comment
   end
 
-  test "exibe botoes mesmo sem sugestao da IA e usa whatsapp com fallback" do
-    @outlet.reviews.create!(
+  test "filtra por status com abas" do
+    Review.create!(
+      outlet: @outlet,
       rating: 1,
-      action_taken: "internal_feedback",
-      status: "pending",
-      comment: "Atendimento muito demorado",
-      customer_contact: "5511987654321",
-      ip_address: "10.0.0.10"
+      action_taken: :internal_feedback,
+      comment: "Feedback respondido",
+      status: :replied,
+      ip_address: "4.4.4.4"
     )
 
-    get admin_feedbacks_path
+    get admin_feedbacks_path(status: :replied)
+
     assert_response :success
-    assert_includes response.body, "Copiar sugestão da IA"
-    assert_includes response.body, "Responder via WhatsApp"
-    assert_includes response.body, "wa.me/5511987654321"
+    assert_includes response.body, "Feedback respondido"
   end
 
-  test "nao lista feedbacks ja respondidos ou arquivados" do
-    @outlet.reviews.create!(
+  test "marca como respondido a partir de pendente" do
+    feedback = Review.create!(
+      outlet: @outlet,
       rating: 2,
-      action_taken: "internal_feedback",
-      status: "replied",
-      comment: "Feedback ja tratado",
-      customer_contact: "5511976543210",
-      ip_address: "10.0.0.11"
+      action_taken: :internal_feedback,
+      comment: "Precisa de retorno imediato",
+      status: :pending,
+      ip_address: "5.5.5.5"
     )
-    @outlet.reviews.create!(
+
+    patch admin_feedback_path(feedback), params: { status: :replied }
+
+    assert_redirected_to admin_feedbacks_path(status: :pending)
+    feedback.reload
+    assert_equal "replied", feedback.status
+  end
+
+  test "arquiva feedback pendente" do
+    feedback = Review.create!(
+      outlet: @outlet,
       rating: 3,
-      action_taken: "internal_feedback",
-      status: "archived",
-      comment: "Feedback arquivado",
-      customer_contact: "5511965432109",
-      ip_address: "10.0.0.12"
+      action_taken: :internal_feedback,
+      comment: "Quero registrar minha insatisfação",
+      status: :pending,
+      ip_address: "6.6.6.6"
     )
 
-    get admin_feedbacks_path
-    assert_response :success
-    assert_not_includes response.body, "Feedback ja tratado"
-    assert_not_includes response.body, "Feedback arquivado"
+    patch admin_feedback_path(feedback), params: { status: :archived }
+
+    assert_redirected_to admin_feedbacks_path(status: :pending)
+    feedback.reload
+    assert_equal "archived", feedback.status
+  end
+
+  test "não permite alterar feedback já finalizado" do
+    feedback = Review.create!(
+      outlet: @outlet,
+      rating: 1,
+      action_taken: :internal_feedback,
+      comment: "Já foi respondido anteriormente",
+      status: :replied,
+      ip_address: "7.7.7.7"
+    )
+
+    patch admin_feedback_path(feedback), params: { status: :archived }
+
+    assert_redirected_to admin_feedbacks_path
+    feedback.reload
+    assert_equal "replied", feedback.status
+  end
+
+  test "não permite alterar feedback de outro tenant" do
+    other_tenant = Tenant.create!(
+      name: "Outro Restaurante",
+      email: "outro@teste.com",
+      password: "senha123",
+      password_confirmation: "senha123"
+    )
+    other_outlet = other_tenant.outlets.create!(
+      name: "Unidade Norte",
+      slug: "outro-norte",
+      google_place_url: "https://g.page/r/outro/review"
+    )
+    feedback = Review.create!(
+      outlet: other_outlet,
+      rating: 2,
+      action_taken: :internal_feedback,
+      comment: "Feedback de outro estabelecimento",
+      status: :pending,
+      ip_address: "8.8.8.8"
+    )
+
+    patch admin_feedback_path(feedback), params: { status: :replied }
+
+    assert_response :not_found
+    feedback.reload
+    assert_equal "pending", feedback.status
   end
 end

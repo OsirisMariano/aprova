@@ -1,3 +1,5 @@
+<% content_for :page_title, "QR Code" %>
+
 <% content_for :title, "QR Code | #{@outlet.name}" %>
 
 <main class="mx-auto max-w-2xl p-6">
@@ -7,8 +9,7 @@
 
   <div class="flex items-center justify-between gap-4">
     <div>
-      <h1 class="text-2xl font-bold text-slate-900">QR Code</h1>
-      <p class="text-sm text-slate-500"><%= @outlet.name %></p>
+<p class="text-sm text-slate-500"><%= @outlet.name %></p>
     </div>
     <div class="flex shrink-0 gap-3">
       <%= link_to "Voltar às configurações", admin_settings_path, class: "rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50" %>

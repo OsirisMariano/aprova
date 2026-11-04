@@ -1,9 +1,9 @@
+<% content_for :page_title, "Editar unidade" %>
+
 <% content_for :title, "Editar unidade | Aprova" %>
 
 <main class="mx-auto max-w-2xl p-6">
-  <h1 class="text-2xl font-bold text-slate-900">Editar unidade</h1>
-
-  <% if @outlet.errors.any? %>
+<% if @outlet.errors.any? %>
     <ul class="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">
       <% @outlet.errors.full_messages.each do |message| %>
         <li><%= message %></li>

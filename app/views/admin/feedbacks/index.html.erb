@@ -1,3 +1,5 @@
+<% content_for :page_title, "Caixa de entrada" %>
+
 <% content_for :title, "Caixa de entrada | Aprova" %>
 
 <main class="mx-auto max-w-6xl p-6">
@@ -7,8 +9,7 @@
 
   <div class="flex items-center justify-between">
     <div>
-      <h1 class="text-2xl font-bold text-slate-900">Caixa de entrada</h1>
-      <p class="text-sm text-slate-500">Feedbacks privados pendentes (1-3 estrelas)</p>
+<p class="text-sm text-slate-500">Feedbacks privados pendentes (1-3 estrelas)</p>
     </div>
     <div class="flex gap-3">
       <%= link_to "Voltar ao painel", admin_root_path, class: "rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50" %>

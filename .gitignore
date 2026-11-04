@@ -37,3 +37,6 @@
 
 # Ignore vendor
 /vendor/bundle
+
+# Ignore caches gerados por ferramentas locais
+/.cache

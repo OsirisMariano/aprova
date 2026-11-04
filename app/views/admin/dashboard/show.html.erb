@@ -1,39 +1,83 @@
-<% content_for :title, "Painel | Aprova" %>
+<% content_for :page_title, "Dashboard" %>
 
-<main class="mx-auto max-w-5xl p-6">
-  <% if flash[:notice] %>
-    <p class="mb-4 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-700"><%= flash[:notice] %></p>
-  <% end %>
+<div class="space-y-6">
+  <div>
+    <h1 class="text-lg font-semibold text-slate-900">Visão geral</h1>
+    <p class="mt-1 text-sm text-slate-500">Métricas apenas da sua unidade.</p>
+  </div>
 
-  <div class="flex items-center justify-between">
-    <div>
-      <h1 class="text-2xl font-bold text-slate-900"><%= current_tenant.name %></h1>
-      <p class="text-sm text-slate-500">Painel de indicadores</p>
+  <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+      <div class="flex items-center justify-between">
+        <p class="text-sm font-medium text-slate-500">Total de acessos</p>
+        <div class="rounded-lg bg-slate-100 p-2 text-slate-600">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+            <circle cx="12" cy="12" r="3" />
+          </svg>
+        </div>
+      </div>
+      <p class="mt-2 text-3xl font-semibold text-slate-900"><%= number_with_delimiter(@accesses_count) %></p>
+      <p class="mt-1 text-sm text-slate-500">Registrados na tabela <code>accesses</code></p>
     </div>
-    <div class="flex gap-3">
-      <%= link_to "Caixa de entrada", admin_feedbacks_path, class: "rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50" %>
-      <%= link_to "Configurações", admin_settings_path, class: "rounded-lg bg-indigo-600 px-3 py-2 text-sm font-medium text-white hover:bg-indigo-700" %>
-      <%= button_to "Sair", logout_path, method: :delete, class: "rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50" %>
+
+    <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+      <div class="flex items-center justify-between">
+        <p class="text-sm font-medium text-slate-500">4-5 estrelas redirecionadas</p>
+        <div class="rounded-lg bg-emerald-50 p-2 text-emerald-600">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" />
+          </svg>
+        </div>
+      </div>
+      <p class="mt-2 text-3xl font-semibold text-slate-900"><%= number_with_delimiter(@promoters_count) %></p>
+      <p class="mt-1 text-sm text-slate-500">Ação <code>redirected_google</code></p>
+    </div>
+
+    <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+      <div class="flex items-center justify-between">
+        <p class="text-sm font-medium text-slate-500">1-3 estrelas retidas</p>
+        <div class="rounded-lg bg-amber-50 p-2 text-amber-600">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+          </svg>
+        </div>
+      </div>
+      <p class="mt-2 text-3xl font-semibold text-slate-900"><%= number_with_delimiter(@detractors_count) %></p>
+      <p class="mt-1 text-sm text-slate-500">Ação <code>internal_feedback</code></p>
     </div>
   </div>
 
-  <section class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-    <article class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-      <p class="text-sm font-medium text-slate-500">Total de acessos</p>
-      <p class="mt-2 text-3xl font-bold text-slate-900"><%= @accesses_count %></p>
-      <p class="mt-1 text-xs text-slate-400">via tabela accesses</p>
-    </article>
-
-    <article class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-      <p class="text-sm font-medium text-slate-500">4-5 estrelas redirecionadas</p>
-      <p class="mt-2 text-3xl font-bold text-emerald-600"><%= @promoters_count %></p>
-      <p class="mt-1 text-xs text-slate-400">action_taken = redirected_google</p>
-    </article>
-
-    <article class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-      <p class="text-sm font-medium text-slate-500">1-3 estrelas retidas</p>
-      <p class="mt-2 text-3xl font-bold text-amber-600"><%= @detractors_count %></p>
-      <p class="mt-1 text-xs text-slate-400">action_taken = internal_feedback</p>
-    </article>
-  </section>
-</main>
+  <div class="rounded-xl border border-slate-200 bg-white shadow-sm">
+    <div class="flex items-center justify-between border-b border-slate-100 px-6 py-4">
+      <div>
+        <h2 class="text-sm font-semibold text-slate-900">Acessos nos últimos 30 dias</h2>
+        <p class="mt-1 text-sm text-slate-500">Evolução de escaneamentos por dia</p>
+      </div>
+      <%= link_to "Ver caixa de entrada", admin_feedbacks_path, class: "text-sm font-medium text-indigo-600 hover:text-indigo-500" %>
+    </div>
+    <div class="px-4 py-6 sm:px-6">
+      <% max_count = @accesses_by_day.map { |_, c| c }.max || 1 %>
+      <% height = 160 %>
+      <% width = 720 %>
+      <% step = width.to_f / [@accesses_by_day.size - 1, 1].max %>
+      <% points = @accesses_by_day.each_with_index.map { |(_, count), idx| x = idx * step; y = height - (count.to_f / max_count * (height - 20)); "#{x},#{y}" }.join(" ") %>
+      <svg viewBox="0 0 <%= width %> <%= height %>" class="h-48 w-full">
+        <polyline fill="none" stroke="#6366f1" stroke-width="2" points="<%= points %>" />
+        <% @accesses_by_day.each_with_index do |(_, count), idx| %>
+          <% x = idx * step %>
+          <% y = height - (count.to_f / max_count * (height - 20)) %>
+          <circle cx="<%= x %>" cy="<%= y %>" r="3" fill="#6366f1" />
+        <% end %>
+      </svg>
+      <div class="mt-4 grid grid-cols-6 gap-2 text-center text-xs text-slate-400 sm:grid-cols-10 lg:grid-cols-15">
+        <% @accesses_by_day.each do |date, count| %>
+          <div>
+            <p><%= date.strftime("%d/%m") %></p>
+            <p class="text-slate-600"><%= count %></p>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>

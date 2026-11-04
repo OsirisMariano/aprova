@@ -3,12 +3,12 @@ module AdminHelper
     active = current_page?(path)
     classes = if active
                 "bg-slate-100 text-slate-900"
-              else
+    else
                 "text-slate-700 hover:bg-slate-50 hover:text-slate-900"
-              end
+    end
 
     link_to path, class: "group flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium #{classes}" do
-      safe_join([admin_nav_icon(icon), content_tag(:span, name, class: "flex-1")])
+      safe_join([ admin_nav_icon(icon), content_tag(:span, name, class: "flex-1") ])
     end
   end
 

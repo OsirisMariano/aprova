@@ -22,7 +22,7 @@ class Admin::DashboardController < Admin::BaseController
           .count
 
     (start_date..end_date).map do |date|
-      [date, raw[date] || 0]
+      [ date, raw[date] || 0 ]
     end
   end
 end

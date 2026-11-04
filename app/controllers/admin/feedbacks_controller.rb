@@ -1,27 +1,58 @@
 class Admin::FeedbacksController < Admin::BaseController
-  before_action :set_feedback, only: :show
+  before_action :set_feedback, only: %i[show update]
 
   def index
-    @feedbacks = Review
+    @status = valid_status
+    outlet_ids = current_tenant.outlets.select(:id)
+
+    base_scope = Review
                  .includes(:ai_suggestion, :outlet)
                  .where(outlet_id: outlet_ids)
-                 .where(action_taken: :internal_feedback, status: :pending)
+                 .where(action_taken: :internal_feedback)
+
+    @pending_count = base_scope.where(status: :pending).count
+    @replied_count = base_scope.where(status: :replied).count
+    @archived_count = base_scope.where(status: :archived).count
+
+    @feedbacks = base_scope
+                 .where(status: @status)
                  .order(created_at: :desc)
   end
 
   def show
   end
 
+  def update
+    new_status = params[:status].to_s
+
+    unless %w[replied archived].include?(new_status)
+      redirect_back fallback_location: admin_feedbacks_path, alert: "Status inválido."
+      return
+    end
+
+    unless @feedback.pending?
+      redirect_back fallback_location: admin_feedbacks_path, alert: "Não é possível alterar este feedback."
+      return
+    end
+
+    if @feedback.update(status: new_status)
+      redirect_back fallback_location: admin_feedbacks_path(status: :pending), notice: "Feedback atualizado com sucesso."
+    else
+      redirect_back fallback_location: admin_feedbacks_path, alert: "Não foi possível atualizar o feedback."
+    end
+  end
+
   private
 
-  def outlet_ids
-    @outlet_ids ||= current_tenant.outlets.select(:id)
+  def valid_status
+    status = params[:status].to_s
+    %w[pending replied archived].include?(status) ? status : "pending"
   end
 
   def set_feedback
     @feedback = Review
                 .includes(:ai_suggestion, :outlet)
-                .where(outlet_id: outlet_ids)
+                .where(outlet_id: current_tenant.outlets.select(:id))
                 .find(params[:id])
   end
 end

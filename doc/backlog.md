@@ -73,7 +73,7 @@ Organizamos o desenvolvimento em 4 Sprints (Ciclos) curtos. Cada ciclo foca em u
 
 * \[x\] **STORY-15:** Criar o Dashboard com indicadores rápidos usando **apenas dados próprios** (Total de acessos via `accesses`, Quantidade de 4-5 estrelas redirecionadas e Quantidade de 1-3 estrelas retidas).
 
-* \[x\] **STORY-16:** Criar a caixa de entrada de feedbacks privados com o botão "Copiar sugestão da IA" e o botão **"Responder via WhatsApp"** (link `wa.me` com a sugestão da IA pré-preenchida). Na demo, o botão "Marcar como respondido" não é exibido (transição de status fica para pós-demo).
+* \[x\] **STORY-16:** Criar a caixa de entrada de feedbacks privados com o botão "Copiar sugestão da IA" e o botão **"Responder via WhatsApp"** (link `wa.me` com a sugestão da IA pré-preenchida). Os botões de transição de status ("Marcar como respondido" e "Arquivar") foram entregues na STORY-20.
 
 * \[x\] **STORY-17:** Adicionar a página de geração de QR Code para a empresa imprimir e colocar nas mesas/balcão. Exportação apenas em **PNG** (PDF no pós-MVP).
 
@@ -82,8 +82,10 @@ Organizamos o desenvolvimento em 4 Sprints (Ciclos) curtos. Cada ciclo foca em u
 
 ## 🧭 Sprint 5: Refinamento de UI e Operação
 
-* [ ] **STORY-19:** Criar layout administrativo com sidebar, header e gráfico de acessos dos últimos 30 dias (SVG server-side, sem dependências) — [#24](https://github.com/OsirisMariano/aprova/issues/24).
-* [ ] **STORY-20:** Implementar transição de status dos feedbacks (Pendente → Respondido → Arquivado) com abas de filtro na caixa de entrada — [#25](https://github.com/OsirisMariano/aprova/issues/25).
+* \[x\] **STORY-19:** Criar layout administrativo com sidebar, header e gráfico de acessos dos últimos 30 dias (SVG server-side, sem dependências) — [#24](https://github.com/OsirisMariano/aprova/issues/24) ✔️ em `develop`, entrega na 1.1.0.
+* \[x\] **STORY-20:** Implementar transição de status dos feedbacks (Pendente → Respondido → Arquivado) com abas de filtro na caixa de entrada — [#25](https://github.com/OsirisMariano/aprova/issues/25) ✔️ em `develop`, entrega na 1.1.0.
+
+> **Status do sprint:** concluído em `develop`. Milestone *Sprint 5* fechado; entrega em produção rastreada na [Release 1.1.0](https://github.com/OsirisMariano/aprova/issues/28).
 
 ## 📅 Pós-MVP (v1.1) — Fora dos Sprints 1-4
 
@@ -97,7 +99,6 @@ Itens adiados conscientemente para manter a demo enxuta:
 
 * \[ \] Cadastro próprio do tenant (signup) — na demo o tenant vem do seed.
 * \[ \] Pareamento do Telegram via PIN (`telegram_verification_code`) — na demo o `chat_id` vem do seed.
-* \[ \] Transição de status dos feedbacks (Pendente → Respondido → Arquivado).
 * \[ \] Regenerar sugestão da IA (`ai_suggestions` é 1:1 com `reviews`).
 * \[ \] Contagem fiel das métricas: registrar redirecionamento no clique do botão Google e criar o review já na nota 1-3★.
 * \[ \] Categoria e logotipo no cadastro do tenant.

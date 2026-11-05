@@ -33,4 +33,30 @@ class Admin::DashboardControllerTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "4-5 estrelas redirecionadas"
     assert_includes response.body, "1-3 estrelas retidas"
   end
+
+  test "gráfico agrupa acessos por dia incluindo dias zerados" do
+    hoje = Time.current.to_date
+    @outlet.accesses.create!(ip_address: "10.1.1.1", created_at: hoje.beginning_of_day + 10.hours)
+    @outlet.accesses.create!(ip_address: "10.1.1.2", created_at: hoje.beginning_of_day + 12.hours)
+    @outlet.accesses.create!(ip_address: "10.1.1.3", created_at: 5.days.ago)
+
+    serie = Admin::DashboardController.accesses_by_day([ @outlet.id ])
+
+    assert_equal 30, serie.size
+    assert_equal hoje, serie.last.first
+    assert_equal 2, serie.last.last
+    assert_equal 1, serie[-6].last
+  end
+
+  test "gráfico ignora acessos de outra unidade" do
+    outra_unidade = create_tenant_with_outlet(
+      { email: "outra@aprova.test", name: "Outra" },
+      { slug: "outra-unidade" }
+    ).last
+    outra_unidade.accesses.create!(ip_address: "10.9.9.9")
+
+    serie = Admin::DashboardController.accesses_by_day([ @outlet.id ])
+
+    assert_equal 0, serie.sum(&:last)
+  end
 end

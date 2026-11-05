@@ -60,3 +60,50 @@ class Admin::DashboardControllerTest < ActionDispatch::IntegrationTest
     assert_equal 0, serie.sum(&:last)
   end
 end
+
+class Admin::DashboardChartSeriesTest < ActiveSupport::TestCase
+  setup do
+    @tenant, @outlet = create_tenant_with_outlet
+  end
+
+  test "série de 24h tem 24 buckets horários" do
+    @outlet.accesses.create!(ip_address: "10.2.0.1", created_at: 2.hours.ago)
+
+    serie = Admin::DashboardController.accesses_series([ @outlet.id ], "24h")
+
+    assert_equal 24, serie.size
+    assert_equal 1, serie[-3][:value]
+    assert_includes serie[-3][:tooltip], "1 acesso —"
+  end
+
+  test "série diária respeita o período escolhido" do
+    assert_equal 7, Admin::DashboardController.accesses_series([ @outlet.id ], "7d").size
+    assert_equal 30, Admin::DashboardController.accesses_series([ @outlet.id ], "30d").size
+    assert_equal 90, Admin::DashboardController.accesses_series([ @outlet.id ], "90d").size
+  end
+
+  test "range inválido cai no padrão de 30 dias" do
+    assert_equal 30, Admin::DashboardController.accesses_series([ @outlet.id ], "12m").size
+  end
+
+  test "série inclui dias sem acesso zerados" do
+    @outlet.accesses.create!(ip_address: "10.3.0.1", created_at: 5.days.ago)
+
+    serie = Admin::DashboardController.accesses_series([ @outlet.id ], "7d")
+
+    assert_equal 1, serie.sum { |point| point[:value] }
+    assert_equal 6, serie.count { |point| point[:value].zero? }
+  end
+
+  test "série isola acessos de outra unidade" do
+    outra_unidade = create_tenant_with_outlet(
+      { email: "outra-serie@aprova.test", name: "Outra" },
+      { slug: "outra-serie" }
+    ).last
+    outra_unidade.accesses.create!(ip_address: "10.9.9.8")
+
+    serie = Admin::DashboardController.accesses_series([ @outlet.id ], "30d")
+
+    assert_equal 0, serie.sum { |point| point[:value] }
+  end
+end

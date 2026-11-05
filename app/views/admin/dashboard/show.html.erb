@@ -48,36 +48,87 @@
     </div>
   </div>
 
-  <div class="rounded-xl border border-slate-200 bg-white shadow-sm">
-    <div class="flex items-center justify-between border-b border-slate-100 px-6 py-4">
+  <% chart = chart_geometry(@accesses_series) %>
+
+  <section class="rounded-xl border border-slate-200 bg-white shadow-sm">
+    <div class="flex flex-col gap-4 border-b border-slate-100 px-6 py-4 lg:flex-row lg:items-start lg:justify-between">
       <div>
-        <h2 class="text-sm font-semibold text-slate-900">Acessos nos últimos 30 dias</h2>
-        <p class="mt-1 text-sm text-slate-500">Evolução de escaneamentos por dia</p>
+        <h2 class="text-sm font-semibold text-slate-900">Acessos</h2>
+        <p class="mt-1 text-sm text-slate-500">
+          Escaneamentos do QR Code no período. Total: <span class="font-medium text-slate-700"><%= number_with_delimiter(chart[:total]) %></span>
+        </p>
       </div>
-      <%= link_to "Ver caixa de entrada", admin_feedbacks_path, class: "text-sm font-medium text-indigo-600 hover:text-indigo-500" %>
+
+      <nav class="inline-flex self-start rounded-lg bg-slate-100 p-1" aria-label="Período do gráfico">
+        <% Admin::DashboardController::CHART_RANGES.each do |key, config| %>
+          <% active = @range == key %>
+          <%= link_to config[:label],
+                      admin_root_path(range: key),
+                      class: "rounded-md px-3 py-1.5 text-xs font-medium transition #{active ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-900'}",
+                      aria: { current: (active ? "page" : nil) } %>
+        <% end %>
+      </nav>
     </div>
+
     <div class="px-4 py-6 sm:px-6">
-      <% max_count = @accesses_by_day.map { |_, c| c }.max || 1 %>
-      <% height = 160 %>
-      <% width = 720 %>
-      <% step = width.to_f / [@accesses_by_day.size - 1, 1].max %>
-      <% points = @accesses_by_day.each_with_index.map { |(_, count), idx| x = idx * step; y = height - (count.to_f / max_count * (height - 20)); "#{x},#{y}" }.join(" ") %>
-      <svg viewBox="0 0 <%= width %> <%= height %>" class="h-48 w-full">
-        <polyline fill="none" stroke="#6366f1" stroke-width="2" points="<%= points %>" />
-        <% @accesses_by_day.each_with_index do |(_, count), idx| %>
-          <% x = idx * step %>
-          <% y = height - (count.to_f / max_count * (height - 20)) %>
-          <circle cx="<%= x %>" cy="<%= y %>" r="3" fill="#6366f1" />
-        <% end %>
-      </svg>
-      <div class="mt-4 grid grid-cols-6 gap-2 text-center text-xs text-slate-400 sm:grid-cols-10 lg:grid-cols-15">
-        <% @accesses_by_day.each do |date, count| %>
-          <div>
-            <p><%= date.strftime("%d/%m") %></p>
-            <p class="text-slate-600"><%= count %></p>
+      <% if chart[:empty] %>
+        <div class="flex h-60 flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 text-center">
+          <p class="text-sm font-medium text-slate-700">Nenhum acesso no período</p>
+          <p class="mt-1 text-xs text-slate-500">Compartilhe o QR Code para começar a registrar escaneamentos.</p>
+        </div>
+      <% else %>
+        <div class="flex gap-3">
+          <div class="relative w-9 shrink-0" style="height: 240px" role="presentation">
+            <% chart[:gridlines].each do |line| %>
+              <span class="absolute right-0 -translate-y-1/2 text-[11px] tabular-nums text-slate-500"
+                    style="top: <%= (line[:y] / chart[:height].to_f * 100).round(3) %>%"><%= line[:label] %></span>
+            <% end %>
           </div>
-        <% end %>
-      </div>
+
+          <div class="min-w-0 flex-1">
+            <svg viewBox="0 0 <%= chart[:width] %> <%= chart[:height] %>"
+                 preserveAspectRatio="none"
+                 class="h-60 w-full overflow-visible"
+                 role="img"
+                 aria-label="Acessos no período selecionado">
+              <defs>
+                <linearGradient id="chart-access-gradient" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#465FFF" stop-opacity="0.35" />
+                  <stop offset="100%" stop-color="#465FFF" stop-opacity="0" />
+                </linearGradient>
+              </defs>
+
+              <% chart[:gridlines].each do |line| %>
+                <line x1="0" y1="<%= chart_coord(line[:y]) %>" x2="<%= chart[:width] %>" y2="<%= chart_coord(line[:y]) %>"
+                      stroke="#E4E7EC" stroke-width="1" stroke-dasharray="4 4" vector-effect="non-scaling-stroke" />
+              <% end %>
+
+              <path d="<%= chart[:area_path] %>" fill="url(#chart-access-gradient)" />
+              <path d="<%= chart[:line_path] %>"
+                    fill="none"
+                    stroke="#465FFF"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    vector-effect="non-scaling-stroke" />
+
+              <% chart[:points].each do |point| %>
+                <circle cx="<%= chart_coord(point[:x]) %>" cy="<%= chart_coord(point[:y]) %>" r="10"
+                        fill="transparent" pointer-events="all" class="cursor-pointer">
+                  <title><%= point[:tooltip] %></title>
+                </circle>
+              <% end %>
+            </svg>
+
+            <div class="relative mt-2 h-4 text-[11px] tabular-nums text-slate-500">
+              <% chart[:x_labels].each do |label| %>
+                <span class="absolute whitespace-nowrap -translate-x-1/2 first:translate-x-0 last:-translate-x-full <%= 'hidden sm:block' if label[:hide_on_mobile] %>"
+                      style="left: <%= label[:left] %>%"><%= label[:label] %></span>
+              <% end %>
+            </div>
+          </div>
+        </div>
+      <% end %>
     </div>
-  </div>
+  </section>
 </div>

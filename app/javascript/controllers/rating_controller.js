@@ -1,34 +1,50 @@
 import { Controller } from "@hotwired/stimulus"
 
+const IDLE = "idle"
+const PROMOTER = "promoter"
+const DETRACTOR = "detractor"
+
 export default class extends Controller {
-  static targets = ["ratingInput", "promoterBox", "detractorBox", "starButton", "form"]
+  static targets = ["error"]
+
+  connect() {
+    this.syncState()
+  }
 
   select(event) {
-    const rating = parseInt(event.currentTarget.dataset.star, 10)
-    if (!rating) return
+    this.element.dataset.ratingState = this.stateFor(Number(event.target.value))
+    this.hideError()
+  }
 
-    if (this.hasRatingInputTarget) {
-      this.ratingInputTarget.value = rating
-    }
+  validate(event) {
+    if (this.selectedRating()) return
 
-    this.starButtonTargets.forEach((btn) => {
-      const btnStar = parseInt(btn.dataset.star, 10)
-      const svg = btn.querySelector("svg")
-      if (btnStar <= rating) {
-        svg.classList.remove("text-slate-300")
-        svg.classList.add("text-amber-400")
-      } else {
-        svg.classList.remove("text-amber-400")
-        svg.classList.add("text-slate-300")
-      }
-    })
+    event.preventDefault()
+    this.showError()
 
-    if (rating >= 4) {
-      if (this.hasPromoterBoxTarget) this.promoterBoxTarget.classList.remove("hidden")
-      if (this.hasDetractorBoxTarget) this.detractorBoxTarget.classList.add("hidden")
-    } else {
-      if (this.hasPromoterBoxTarget) this.promoterBoxTarget.classList.add("hidden")
-      if (this.hasDetractorBoxTarget) this.detractorBoxTarget.classList.remove("hidden")
-    }
+    const firstStar = this.element.querySelector("input[name='rating']")
+    if (firstStar) firstStar.focus()
+  }
+
+  selectedRating() {
+    const checked = this.element.querySelector("input[name='rating']:checked")
+    return checked ? Number(checked.value) : 0
+  }
+
+  stateFor(rating) {
+    if (!rating) return IDLE
+    return rating >= 4 ? PROMOTER : DETRACTOR
+  }
+
+  syncState() {
+    this.element.dataset.ratingState = this.stateFor(this.selectedRating())
+  }
+
+  showError() {
+    if (this.hasErrorTarget) this.errorTarget.hidden = false
+  }
+
+  hideError() {
+    if (this.hasErrorTarget) this.errorTarget.hidden = true
   }
 }

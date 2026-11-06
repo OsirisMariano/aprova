@@ -1,84 +1,121 @@
 <% content_for :title, "Conte-nos o que aconteceu — #{@outlet.name} | Aprova" %>
 
-<main class="min-h-screen bg-slate-50 flex flex-col items-center justify-center p-4">
-  <div class="w-full max-w-md bg-white rounded-3xl shadow-sm border border-slate-200 p-6 sm:p-8">
-    <div class="text-center">
-      <span class="inline-flex items-center rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-800">
+<main class="review-page">
+  <section class="review-card" aria-labelledby="feedback-title">
+    <div class="flex flex-col items-center">
+      <div class="review-logo">
+        <% if @outlet.logo_url.present? %>
+          <%= image_tag @outlet.logo_url,
+                alt: "Logo de #{@outlet.name}",
+                width: 80,
+                height: 80,
+                loading: "eager",
+                class: "h-full w-full object-cover" %>
+        <% else %>
+          <span class="font-display text-2xl font-bold text-brand-700" aria-hidden="true">
+            <%= @outlet.name.first.upcase %>
+          </span>
+        <% end %>
+      </div>
+
+      <p class="review-kicker"><%= @outlet.tenant.name %></p>
+      <h1 id="feedback-title" class="review-title"><%= @outlet.name %></h1>
+
+      <span class="mt-4 inline-flex items-center gap-1.5 rounded-full bg-detractor-100 px-3 py-1 text-xs font-semibold text-detractor-800">
+        <svg class="size-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12 17.27l6.18 3.73-1.64-7.03 5.46-4.73-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/>
+        </svg>
         Avaliação: <%= @rating %> <%= @rating == 1 ? "estrela" : "estrelas" %>
       </span>
-      <h1 class="mt-3 text-xl font-bold text-slate-900">
-        Puxa, lamentamos! Conte-nos o que aconteceu para podermos melhorar.
-      </h1>
-      <p class="mt-1 text-xs text-slate-500">
-        Sua mensagem vai direto para a gerência de <strong><%= @outlet.name %></strong>.
-      </p>
     </div>
 
-    <% if @review&.errors&.any? %>
-      <div class="mt-4 rounded-xl bg-red-50 border border-red-200 p-3 text-xs text-red-700">
-        <ul class="list-disc list-inside space-y-1">
-          <% @review.errors.full_messages.each do |msg| %>
-            <li><%= msg %></li>
-          <% end %>
-        </ul>
-      </div>
-    <% end %>
+    <div class="mt-6 border-t border-slate-100 pt-6">
+      <h2 class="font-display text-lg font-semibold tracking-tight text-slate-900">
+        Puxa, lamentamos! Conte-nos o que aconteceu para podermos melhorar.
+      </h2>
+      <p class="mt-1.5 text-sm leading-relaxed text-slate-500">
+        Sua mensagem vai direto para a gerência de <strong class="font-semibold text-slate-700"><%= @outlet.name %></strong>.
+      </p>
 
-    <%= form_with url: feedback_public_review_path(@outlet.slug), method: :post, local: true, data: { turbo: false }, class: "mt-6 space-y-4" do %>
-      <%= hidden_field_tag "review[rating]", @rating %>
+      <% if @review&.errors&.any? %>
+        <div class="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-left text-xs text-red-700" role="alert">
+          <ul class="list-inside list-disc space-y-1">
+            <% @review.errors.full_messages.each do |msg| %>
+              <li><%= msg %></li>
+            <% end %>
+          </ul>
+        </div>
+      <% end %>
 
-      <div>
-        <label for="review_comment" class="block text-xs font-semibold text-slate-700 mb-1">
-          O que aconteceu? <span class="text-red-500">*</span>
-        </label>
-        <textarea
-          id="review_comment"
-          name="review[comment]"
-          rows="4"
-          required
-          minlength="10"
-          maxlength="1000"
-          placeholder="Descreva sua experiência (mínimo de 10 caracteres)..."
-          class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-        ><%= @review&.comment %></textarea>
-      </div>
+      <%= form_with url: feedback_public_review_path(@outlet.slug),
+            method: :post,
+            local: true,
+            data: { turbo: false },
+            class: "mt-6 space-y-4" do %>
+        <%= hidden_field_tag "review[rating]", @rating %>
 
-      <div>
-        <label for="review_customer_name" class="block text-xs font-semibold text-slate-700 mb-1">
-          Seu nome (opcional)
-        </label>
-        <input
-          type="text"
-          id="review_customer_name"
-          name="review[customer_name]"
-          maxlength="100"
-          value="<%= @review&.customer_name %>"
-          placeholder="Como podemos te chamar?"
-          class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-        >
-      </div>
+        <div>
+          <label for="review_comment" class="form-label">
+            O que aconteceu? <span class="text-red-600">*</span>
+          </label>
+          <textarea
+            id="review_comment"
+            name="review[comment]"
+            rows="4"
+            required
+            minlength="10"
+            maxlength="1000"
+            aria-describedby="review_comment_help"
+            placeholder="Descreva sua experiência (mínimo de 10 caracteres)..."
+            class="form-textarea"
+          ><%= @review&.comment %></textarea>
+          <p id="review_comment_help" class="form-help">Máximo de 1.000 caracteres.</p>
+        </div>
 
-      <div>
-        <label for="review_customer_contact" class="block text-xs font-semibold text-slate-700 mb-1">
-          WhatsApp para retorno (opcional)
-        </label>
-        <input
-          type="tel"
-          id="review_customer_contact"
-          name="review[customer_contact]"
-          maxlength="30"
-          value="<%= @review&.customer_contact %>"
-          placeholder="(11) 99999-9999"
-          class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-        >
-      </div>
+        <div>
+          <label for="review_customer_name" class="form-label">Seu nome (opcional)</label>
+          <input
+            type="text"
+            id="review_customer_name"
+            name="review[customer_name]"
+            maxlength="100"
+            autocomplete="name"
+            value="<%= @review&.customer_name %>"
+            placeholder="Como podemos te chamar?"
+            class="form-input"
+          >
+        </div>
 
-      <button
-        type="submit"
-        class="w-full rounded-xl bg-indigo-600 px-4 py-3 text-sm font-semibold text-white shadow-xs hover:bg-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-600"
-      >
-        Enviar Feedback Privado
-      </button>
-    <% end %>
-  </div>
+        <div>
+          <label for="review_customer_contact" class="form-label">WhatsApp para retorno (opcional)</label>
+          <input
+            type="tel"
+            id="review_customer_contact"
+            name="review[customer_contact]"
+            maxlength="30"
+            autocomplete="tel"
+            inputmode="tel"
+            value="<%= @review&.customer_contact %>"
+            placeholder="(11) 99999-9999"
+            aria-describedby="review_contact_help"
+            class="form-input"
+          >
+          <p id="review_contact_help" class="form-help">Usamos apenas para retornar sobre esta avaliação.</p>
+        </div>
+
+        <button type="submit" class="review-cta">
+          <span class="review-cta__icon" aria-hidden="true">
+            <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/>
+            </svg>
+          </span>
+          <span>Enviar Feedback Privado</span>
+        </button>
+      <% end %>
+    </div>
+  </section>
+
+  <footer class="mt-6 text-center text-xs text-slate-500">
+    Powered by <strong class="font-semibold text-slate-600">Aprova</strong>
+  </footer>
 </main>

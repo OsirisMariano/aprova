@@ -19,9 +19,15 @@ class PublicReviewsControllerTest < ActionDispatch::IntegrationTest
     assert_includes response.body, @outlet.tenant.name
     assert_includes response.body, @outlet.name
     assert_includes response.body, "Como foi sua experiência hoje?"
+    assert_select "fieldset legend", text: "Escolha uma nota de 1 a 5 estrelas"
+    assert_select "label.rating-star", 5
+
     (1..5).each do |star|
-      assert_select "button[data-star='#{star}']", 1
+      assert_select "input[type='radio'][name='rating'][value='#{star}']", 1
     end
+
+    assert_includes response.body, "Avaliar no Google"
+    assert_includes response.body, "Continuar para o feedback"
   end
 
   test "GET /r/:slug registra o escaneamento na tabela accesses com IP e user_agent" do

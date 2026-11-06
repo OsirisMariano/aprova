@@ -1,18 +1,29 @@
 <% content_for :title, "Feedback enviado — #{@outlet.name} | Aprova" %>
 
-<main class="min-h-screen bg-slate-50 flex flex-col items-center justify-center p-4">
-  <div class="w-full max-w-md bg-white rounded-3xl shadow-sm border border-slate-200 p-6 sm:p-8 text-center">
-    <div class="mx-auto mb-4 inline-flex items-center justify-center w-14 h-14 rounded-full bg-emerald-100 text-emerald-600">
-      <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-      </svg>
+<main class="review-page">
+  <section class="review-card" aria-labelledby="thank-you-title">
+    <div class="flex flex-col items-center">
+      <div class="mx-auto flex size-16 items-center justify-center rounded-full bg-promoter-100 text-promoter-700">
+        <svg class="size-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M5 13l4 4L19 7"/>
+        </svg>
+      </div>
+
+      <p class="review-kicker"><%= @outlet.tenant.name %></p>
+      <h1 id="thank-you-title" class="review-title">Obrigado pelo seu feedback!</h1>
     </div>
 
-    <h1 class="text-xl font-bold text-slate-900">
-      Obrigado pelo seu feedback!
-    </h1>
-    <p class="mt-2 text-sm text-slate-600">
-      Sua mensagem foi enviada diretamente para a gerência/diretoria de <strong><%= @outlet.name %></strong>.
+    <p class="mt-4 text-sm leading-relaxed text-slate-600">
+      Sua mensagem foi enviada diretamente para a gerência/diretoria de
+      <strong class="font-semibold text-slate-800"><%= @outlet.name %></strong>.
     </p>
-  </div>
+
+    <p class="mt-6 border-t border-slate-100 pt-6 text-xs leading-relaxed text-slate-500">
+      Cada retorno nos ajuda a melhorar o atendimento.
+    </p>
+  </section>
+
+  <footer class="mt-6 text-center text-xs text-slate-500">
+    Powered by <strong class="font-semibold text-slate-600">Aprova</strong>
+  </footer>
 </main>

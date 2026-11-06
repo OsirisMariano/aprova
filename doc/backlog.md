@@ -104,3 +104,17 @@ Itens adiados conscientemente para manter a demo enxuta:
 * \[ \] Categoria e logotipo no cadastro do tenant.
 * \[ \] LGPD: aviso de privacidade no formulário público e política de retenção (IP e WhatsApp).
 * \[ \] Trocar alertas de Telegram por WhatsApp (Evolution API ou Cloud API).
+
+---
+
+## 🎬 Pós-release — Material de demonstração
+
+Itens de comunicação/portfólio, sem impacto no produto. Fazer **depois** que a 1.1.0 estiver em produção, para o material refletir exatamente o que o usuário final vê.
+
+* \[ \] **STORY-23:** Gerar GIFs de demonstração do Aprova com duas visões:
+  * **Cliente (mobile, 390×844):** `/r/:slug` → 5 estrelas → tela “Avaliar no Google” (sem clicar, para não sair do app) → 2 estrelas → comentário + WhatsApp → confirmação.
+  * **Empresário (desktop, 1280×720):** login → dashboard com o gráfico (alternando períodos) → caixa de entrada (abas de status) → feedback com sugestão da IA e botão “Responder via WhatsApp”.
+  * **Ferramentas:** `agent-browser record` (WebM) + `ffmpeg` (paleta otimizada, ~12 fps, alvo < 3 MB por arquivo). Nenhuma dependência nova.
+  * **Cuidados:** limpar `reviews` recentes para não bater no rate limit de 15 min, não clicar no link externo do Google e usar banco descartável/seed de demo.
+  * **Formato preferido:** dois arquivos (`cliente.gif` e `painel.gif`); alternativa é um GIF único composto.
+  * **Publicação:** anexar na issue de release e/ou commit em `doc/demo/` para uso no README.

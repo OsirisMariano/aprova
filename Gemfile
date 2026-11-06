@@ -58,6 +58,6 @@ group :development do
   gem "web-console"
 end
 
-gem "rqrcode", "~> 2.2"
+gem "rqrcode", "~> 3.2"
 gem "chunky_png", "~> 1.4"
 gem "ruby-vips", "~> 2.2", require: false

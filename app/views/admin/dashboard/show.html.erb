@@ -1,39 +1,134 @@
-<% content_for :title, "Painel | Aprova" %>
+<% content_for :page_title, "Dashboard" %>
 
-<main class="mx-auto max-w-5xl p-6">
-  <% if flash[:notice] %>
-    <p class="mb-4 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-700"><%= flash[:notice] %></p>
-  <% end %>
+<div class="space-y-6">
+  <div>
+    <h1 class="text-lg font-semibold text-slate-900">Visão geral</h1>
+    <p class="mt-1 text-sm text-slate-500">Métricas apenas da sua unidade.</p>
+  </div>
 
-  <div class="flex items-center justify-between">
-    <div>
-      <h1 class="text-2xl font-bold text-slate-900"><%= current_tenant.name %></h1>
-      <p class="text-sm text-slate-500">Painel de indicadores</p>
+  <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+      <div class="flex items-center justify-between">
+        <p class="text-sm font-medium text-slate-500">Total de acessos</p>
+        <div class="rounded-lg bg-slate-100 p-2 text-slate-600">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+            <circle cx="12" cy="12" r="3" />
+          </svg>
+        </div>
+      </div>
+      <p class="mt-2 text-3xl font-semibold text-slate-900"><%= number_with_delimiter(@accesses_count) %></p>
+      <p class="mt-1 text-sm text-slate-500">Registrados na tabela <code>accesses</code></p>
     </div>
-    <div class="flex gap-3">
-      <%= link_to "Caixa de entrada", admin_feedbacks_path, class: "rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50" %>
-      <%= link_to "Configurações", admin_settings_path, class: "rounded-lg bg-indigo-600 px-3 py-2 text-sm font-medium text-white hover:bg-indigo-700" %>
-      <%= button_to "Sair", logout_path, method: :delete, class: "rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50" %>
+
+    <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+      <div class="flex items-center justify-between">
+        <p class="text-sm font-medium text-slate-500">4-5 estrelas redirecionadas</p>
+        <div class="rounded-lg bg-emerald-50 p-2 text-emerald-600">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" />
+          </svg>
+        </div>
+      </div>
+      <p class="mt-2 text-3xl font-semibold text-slate-900"><%= number_with_delimiter(@promoters_count) %></p>
+      <p class="mt-1 text-sm text-slate-500">Ação <code>redirected_google</code></p>
+    </div>
+
+    <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+      <div class="flex items-center justify-between">
+        <p class="text-sm font-medium text-slate-500">1-3 estrelas retidas</p>
+        <div class="rounded-lg bg-amber-50 p-2 text-amber-600">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+          </svg>
+        </div>
+      </div>
+      <p class="mt-2 text-3xl font-semibold text-slate-900"><%= number_with_delimiter(@detractors_count) %></p>
+      <p class="mt-1 text-sm text-slate-500">Ação <code>internal_feedback</code></p>
     </div>
   </div>
 
-  <section class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-    <article class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-      <p class="text-sm font-medium text-slate-500">Total de acessos</p>
-      <p class="mt-2 text-3xl font-bold text-slate-900"><%= @accesses_count %></p>
-      <p class="mt-1 text-xs text-slate-400">via tabela accesses</p>
-    </article>
+  <% chart = chart_geometry(@accesses_series) %>
 
-    <article class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-      <p class="text-sm font-medium text-slate-500">4-5 estrelas redirecionadas</p>
-      <p class="mt-2 text-3xl font-bold text-emerald-600"><%= @promoters_count %></p>
-      <p class="mt-1 text-xs text-slate-400">action_taken = redirected_google</p>
-    </article>
+  <section class="rounded-xl border border-slate-200 bg-white shadow-sm">
+    <div class="flex flex-col gap-4 border-b border-slate-100 px-6 py-4 lg:flex-row lg:items-start lg:justify-between">
+      <div>
+        <h2 class="text-sm font-semibold text-slate-900">Acessos</h2>
+        <p class="mt-1 text-sm text-slate-500">
+          Escaneamentos do QR Code no período. Total: <span class="font-medium text-slate-700"><%= number_with_delimiter(chart[:total]) %></span>
+        </p>
+      </div>
 
-    <article class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-      <p class="text-sm font-medium text-slate-500">1-3 estrelas retidas</p>
-      <p class="mt-2 text-3xl font-bold text-amber-600"><%= @detractors_count %></p>
-      <p class="mt-1 text-xs text-slate-400">action_taken = internal_feedback</p>
-    </article>
+      <nav class="inline-flex self-start rounded-lg bg-slate-100 p-1" aria-label="Período do gráfico">
+        <% Admin::DashboardController::CHART_RANGES.each do |key, config| %>
+          <% active = @range == key %>
+          <%= link_to config[:label],
+                      admin_root_path(range: key),
+                      class: "rounded-md px-3 py-1.5 text-xs font-medium transition #{active ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-900'}",
+                      aria: { current: (active ? "page" : nil) } %>
+        <% end %>
+      </nav>
+    </div>
+
+    <div class="px-4 py-6 sm:px-6">
+      <% if chart[:empty] %>
+        <div class="flex h-60 flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 text-center">
+          <p class="text-sm font-medium text-slate-700">Nenhum acesso no período</p>
+          <p class="mt-1 text-xs text-slate-500">Compartilhe o QR Code para começar a registrar escaneamentos.</p>
+        </div>
+      <% else %>
+        <div class="flex gap-3">
+          <div class="relative w-9 shrink-0" style="height: 240px" role="presentation">
+            <% chart[:gridlines].each do |line| %>
+              <span class="absolute right-0 -translate-y-1/2 text-[11px] tabular-nums text-slate-500"
+                    style="top: <%= (line[:y] / chart[:height].to_f * 100).round(3) %>%"><%= line[:label] %></span>
+            <% end %>
+          </div>
+
+          <div class="min-w-0 flex-1">
+            <svg viewBox="0 0 <%= chart[:width] %> <%= chart[:height] %>"
+                 preserveAspectRatio="none"
+                 class="h-60 w-full overflow-visible"
+                 role="img"
+                 aria-label="Acessos no período selecionado">
+              <defs>
+                <linearGradient id="chart-access-gradient" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#465FFF" stop-opacity="0.35" />
+                  <stop offset="100%" stop-color="#465FFF" stop-opacity="0" />
+                </linearGradient>
+              </defs>
+
+              <% chart[:gridlines].each do |line| %>
+                <line x1="0" y1="<%= chart_coord(line[:y]) %>" x2="<%= chart[:width] %>" y2="<%= chart_coord(line[:y]) %>"
+                      stroke="#E4E7EC" stroke-width="1" stroke-dasharray="4 4" vector-effect="non-scaling-stroke" />
+              <% end %>
+
+              <path d="<%= chart[:area_path] %>" fill="url(#chart-access-gradient)" />
+              <path d="<%= chart[:line_path] %>"
+                    fill="none"
+                    stroke="#465FFF"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    vector-effect="non-scaling-stroke" />
+
+              <% chart[:points].each do |point| %>
+                <circle cx="<%= chart_coord(point[:x]) %>" cy="<%= chart_coord(point[:y]) %>" r="10"
+                        fill="transparent" pointer-events="all" class="cursor-pointer">
+                  <title><%= point[:tooltip] %></title>
+                </circle>
+              <% end %>
+            </svg>
+
+            <div class="relative mt-2 h-4 text-[11px] tabular-nums text-slate-500">
+              <% chart[:x_labels].each do |label| %>
+                <span class="absolute whitespace-nowrap -translate-x-1/2 first:translate-x-0 last:-translate-x-full <%= 'hidden sm:block' if label[:hide_on_mobile] %>"
+                      style="left: <%= label[:left] %>%"><%= label[:label] %></span>
+              <% end %>
+            </div>
+          </div>
+        </div>
+      <% end %>
+    </div>
   </section>
-</main>
+</div>

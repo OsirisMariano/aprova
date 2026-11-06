@@ -1,0 +1,40 @@
+<aside class="hidden lg:fixed lg:inset-y-0 lg:z-50 lg:flex lg:w-72 lg:flex-col">
+  <div class="flex grow flex-col gap-y-5 overflow-y-auto border-r border-slate-200 bg-white px-6 pb-4">
+    <div class="flex h-16 shrink-0 items-center gap-2">
+      <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-600 text-white">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" />
+        </svg>
+      </div>
+      <div>
+        <p class="text-sm font-semibold text-slate-900">Aprova</p>
+        <p class="text-xs text-slate-500"><%= current_tenant.name %></p>
+      </div>
+    </div>
+    <nav class="flex flex-1 flex-col">
+      <ul role="list" class="flex flex-1 flex-col gap-y-7">
+        <li>
+          <ul role="list" class="-mx-2 space-y-1">
+            <li>
+              <%= admin_nav_link("Dashboard", admin_root_path, icon: :dashboard) %>
+            </li>
+            <li>
+              <div class="flex items-center">
+                <%= link_to admin_feedbacks_path, class: "group flex flex-1 items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium #{current_page?(admin_feedbacks_path) ? 'bg-slate-100 text-slate-900' : 'text-slate-700 hover:bg-slate-50 hover:text-slate-900'}" do %>
+                  <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                  </svg>
+                  <span class="flex-1">Caixa de entrada</span>
+                  <%= admin_pending_badge(@pending_feedbacks_count) %>
+                <% end %>
+              </div>
+            </li>
+            <li>
+              <%= admin_nav_link("Configurações", admin_settings_path, icon: :settings) %>
+            </li>
+          </ul>
+        </li>
+      </ul>
+    </nav>
+  </div>
+</aside>

@@ -5,11 +5,13 @@ Rails.application.routes.draw do
   # Can be used by load balancers and uptime monitors to verify that the app is live.
   get "up" => "rails/health#show", as: :rails_health_check
   get "health" => "health#show", as: :healthcheck
+  get "health.json" => "health#show", format: :json
 
   # Área administrativa do tenant
   get "login" => "admin/sessions#new"
   post "login" => "admin/sessions#create"
   delete "logout" => "admin/sessions#destroy"
+
   namespace :admin do
     root "dashboard#show"
     resource :settings, only: %i[show update]
@@ -18,7 +20,7 @@ Rails.application.routes.draw do
         get :download, on: :member
       end
     end
-    resources :feedbacks, only: %i[index show]
+    resources :feedbacks, only: %i[index show update]
   end
 
   # Rota pública de avaliação (QR Code)

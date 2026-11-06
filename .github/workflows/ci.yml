@@ -65,6 +65,11 @@ jobs:
           ruby-version: .ruby-version
           bundler-cache: true
 
+      - name: Install system packages
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install --no-install-recommends -y libvips42 fonts-dejavu-core
+
       - name: Prepare test database
         run: bin/rails db:test:prepare
 

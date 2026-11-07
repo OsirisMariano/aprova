@@ -5,14 +5,14 @@ const PROMOTER = "promoter"
 const DETRACTOR = "detractor"
 
 export default class extends Controller {
-  static targets = ["error"]
+  static targets = ["error", "hint"]
 
   connect() {
-    this.syncState()
+    this.applyState(this.selectedRating())
   }
 
   select(event) {
-    this.element.dataset.ratingState = this.stateFor(Number(event.target.value))
+    this.applyState(Number(event.target.value))
     this.hideError()
   }
 
@@ -26,6 +26,19 @@ export default class extends Controller {
     if (firstStar) firstStar.focus()
   }
 
+  applyState(rating) {
+    const state = this.stateFor(rating)
+    this.element.dataset.ratingState = state
+    this.updateHint(state)
+  }
+
+  updateHint(state) {
+    if (!this.hasHintTarget) return
+
+    const copy = this.hintTarget.dataset[`${state}Copy`]
+    if (copy) this.hintTarget.textContent = copy
+  }
+
   selectedRating() {
     const checked = this.element.querySelector("input[name='rating']:checked")
     return checked ? Number(checked.value) : 0
@@ -34,10 +47,6 @@ export default class extends Controller {
   stateFor(rating) {
     if (!rating) return IDLE
     return rating >= 4 ? PROMOTER : DETRACTOR
-  }
-
-  syncState() {
-    this.element.dataset.ratingState = this.stateFor(this.selectedRating())
   }
 
   showError() {

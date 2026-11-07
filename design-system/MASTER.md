@@ -239,7 +239,7 @@ O fluxo público **não** deve crescer além de 448px, mesmo em desktop.
 ### 7.2 Prevenção de CLS
 
 - Logo com dimensões fixas e `width`/`height` no HTML.
-- Reservar altura para a área de hint das estrelas (`min-height: 48px`).
+- Reservar altura para a área de hint das estrelas (`min-height: 72px`).
 - Fontes com `display=swap` + fallback métrico próximo.
 - Evitar inserir banners acima do conteúdo após o primeiro paint.
 - Alertas de flash têm espaço reservado no topo do card.
@@ -271,9 +271,9 @@ Variações por estado (via `[data-rating-state]` no `<form>`):
 
 - Estrutura: `div.rating-group` com `label` envolvendo
   `input[type=radio].sr-only` + `svg` + texto `sr-only`, na ordem 1 → 5.
-- Estado vazio: `slate-300`.
-- Hover/seleção: `amber-400`, preenchendo a estrela tocada e as anteriores
-  via `:has(~ ...)`.
+- Estado vazio: contorno `slate-500` com `fill: none`.
+- Hover/seleção: `amber-600` preenchido, cobrindo a estrela tocada e as
+  anteriores via `:has(~ ...)`.
 - Tamanho do alvo: 44×44px (48×48px a partir de 380px); ícone 32–36px.
 - Foco: outline no label via `:has(input:focus-visible)`.
 - Sem dependência de JavaScript para marcar a nota.
@@ -281,11 +281,12 @@ Variações por estado (via `[data-rating-state]` no `<form>`):
 ### 8.3 Campo de texto
 
 - Altura mínima 44px (input) / 112px (textarea).
-- Borda `slate-300`, raio 12px, padding 12–14px.
-- Placeholder `slate-400`.
+- Borda `slate-500`, raio 12px, padding 12–14px.
+- Placeholder `slate-500`.
 - Foco: borda `brand-600` + ring 2px `brand-600/30`.
-- Erro: borda `danger-700`, mensagem abaixo com `role="alert"`.
-- Contador de caracteres aparece em `text-xs slate-500` (máx. 1.000).
+- Erro: mensagem abaixo com `role="alert"` e associação via
+  `aria-describedby`.
+- Ajuda do campo em `text-xs slate-500` (ex.: “De 10 a 1.000 caracteres”).
 
 ### 8.4 Card
 

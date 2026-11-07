@@ -28,6 +28,9 @@ class PublicReviewsControllerTest < ActionDispatch::IntegrationTest
 
     assert_includes response.body, "Avaliar no Google"
     assert_includes response.body, "Continuar para o feedback"
+    assert_select "form[data-rating-state='idle']", 1
+    assert_select "fieldset[aria-describedby='rating_error']", 1
+    assert_select "p[data-rating-target='hint'][data-promoter-copy]", 1
   end
 
   test "GET /r/:slug registra o escaneamento na tabela accesses com IP e user_agent" do

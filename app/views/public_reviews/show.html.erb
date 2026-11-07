@@ -39,7 +39,7 @@
       <h2 class="review-question">Como foi sua experiência hoje?</h2>
       <p class="review-subtitle">Sua opinião leva menos de 1 minuto.</p>
 
-      <fieldset class="mt-5">
+      <fieldset class="mt-5" aria-describedby="rating_error">
         <legend class="sr-only">Escolha uma nota de 1 a 5 estrelas</legend>
 
         <div class="rating-group">
@@ -58,10 +58,14 @@
         </div>
       </fieldset>
 
-      <div class="mt-4 min-h-12" aria-live="polite">
-        <p class="review-hint" data-tone="idle">Toque em uma estrela para avaliar.</p>
-        <p class="review-hint" data-tone="promoter">Que ótimo! Ficamos muito felizes. Sua avaliação ajuda outras pessoas a encontrarem o local.</p>
-        <p class="review-hint" data-tone="detractor">Puxa, lamentamos! Conte-nos o que aconteceu para podermos melhorar.</p>
+      <div class="mt-4 flex min-h-18 items-center justify-center" aria-live="polite">
+        <p
+          class="review-hint"
+          data-rating-target="hint"
+          data-idle-copy="Toque em uma estrela para avaliar."
+          data-promoter-copy="Que ótimo! Ficamos muito felizes. Sua avaliação ajuda outras pessoas a encontrarem o local."
+          data-detractor-copy="Puxa, lamentamos! Conte-nos o que aconteceu para podermos melhorar."
+        >Toque em uma estrela para avaliar.</p>
       </div>
 
       <p id="rating_error" class="review-error" role="alert" data-rating-target="error" hidden>
@@ -95,8 +99,7 @@
     <% end %>
 
     <p class="mt-5 text-xs leading-relaxed text-slate-500">
-      Seu feedback é enviado com segurança para a equipe de
-      <strong class="font-semibold text-slate-700"><%= @outlet.name %></strong>.
+      Sua opinião é registrada com segurança e ajuda o estabelecimento a melhorar.
     </p>
   </section>
 

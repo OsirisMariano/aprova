@@ -45,6 +45,12 @@
   --color-detractor-800: #92400e;
   --color-detractor-900: #78350f;
   --color-detractor-950: #451a03;
+
+  /* Erro / validação */
+  --color-danger-50: #fef2f2;
+  --color-danger-200: #fecaca;
+  --color-danger-600: #dc2626;
+  --color-danger-700: #b91c1c;
 }
 
 @layer base {
@@ -80,7 +86,7 @@
   }
 
   .review-alert {
-    @apply mb-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-left text-xs font-medium text-red-700;
+    @apply mb-5 rounded-xl border border-danger-200 bg-danger-50 px-4 py-3 text-left text-xs font-medium text-danger-700;
   }
 
   .review-logo {
@@ -118,18 +124,28 @@
   }
 
   .rating-star {
-    @apply relative flex size-11 cursor-pointer items-center justify-center rounded-2xl text-slate-300 transition duration-150 ease-out hover:bg-amber-50 active:scale-95 min-[380px]:size-12;
+    @apply relative flex size-11 cursor-pointer items-center justify-center rounded-2xl text-slate-500 transition duration-150 ease-out hover:bg-amber-50 active:scale-95 min-[380px]:size-12;
   }
 
   .rating-star svg {
     @apply size-8 min-[380px]:size-9;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
   }
 
   .rating-star:hover,
   .rating-star:has(~ .rating-star:hover),
   .rating-star:has(input:checked),
   .rating-star:has(~ .rating-star input:checked) {
-    @apply text-amber-400;
+    @apply text-amber-600;
+  }
+
+  .rating-star:hover svg,
+  .rating-star:has(~ .rating-star:hover) svg,
+  .rating-star:has(input:checked) svg,
+  .rating-star:has(~ .rating-star input:checked) svg {
+    fill: currentColor;
   }
 
   .rating-star:has(input:focus-visible) {
@@ -141,30 +157,20 @@
    * ------------------------------------------------------------------- */
 
   .review-hint {
-    @apply hidden text-sm leading-relaxed;
+    @apply text-sm leading-relaxed text-slate-500;
     text-wrap: pretty;
   }
 
-  .review-hint[data-tone="idle"] {
-    @apply text-slate-500;
-  }
-
-  .review-hint[data-tone="promoter"] {
+  [data-rating-state="promoter"] .review-hint {
     @apply text-promoter-800;
   }
 
-  .review-hint[data-tone="detractor"] {
+  [data-rating-state="detractor"] .review-hint {
     @apply text-detractor-700;
   }
 
-  [data-rating-state="idle"] .review-hint[data-tone="idle"],
-  [data-rating-state="promoter"] .review-hint[data-tone="promoter"],
-  [data-rating-state="detractor"] .review-hint[data-tone="detractor"] {
-    @apply block;
-  }
-
   .review-error {
-    @apply mt-2 text-left text-sm font-medium text-red-700;
+    @apply mt-2 text-left text-sm font-medium text-danger-700;
   }
 
   .review-cta {
@@ -205,11 +211,11 @@
   }
 
   .form-input {
-    @apply block min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/25;
+    @apply block min-h-11 w-full rounded-xl border border-slate-500 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-500 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/25;
   }
 
   .form-textarea {
-    @apply block min-h-28 w-full resize-y rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/25;
+    @apply block min-h-28 w-full resize-y rounded-xl border border-slate-500 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-500 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/25;
   }
 
   .form-help {
@@ -227,5 +233,7 @@
   .review-cta:active,
   .review-cta:hover {
     transform: none;
+    translate: none;
+    scale: none;
   }
 }

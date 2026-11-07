@@ -389,7 +389,10 @@ Ordem visual:
 - CTA “Entrar” em `brand-600`, largura total, altura mínima 48px.
 - Abaixo do CTA: “Esqueceu a senha? Solicite uma nova ao administrador.” —
   texto simples, sem link, pois não há autoatendimento no MVP.
-- Erro de credenciais em `danger-50/200/700` com `role="alert"`.
+- Erro de credenciais em `danger-50/200/700` com `role="alert"` e texto
+  direto, sem ícone.
+- Inputs em 16px no mobile (`text-base sm:text-sm`) para evitar o auto-zoom
+  do iOS ao focar o campo.
 
 ---
 

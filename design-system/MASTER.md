@@ -309,6 +309,17 @@ Variações por estado (via `[data-rating-state]` no `<form>`):
 - Sucesso: fundo `promoter-50`, borda `promoter-200`, texto `promoter-800`.
 - Ícone à esquerda, 20px, `aria-hidden`.
 
+### 8.7 Input com ação (olho da senha)
+
+- Estrutura: `div.relative` com `.form-input.pr-12` e um `button.input-action`
+  absoluto à direita.
+- Botão `type="button"`, alvo de 44×44px, `aria-label` dinâmico
+  (“Mostrar senha” / “Ocultar senha”) e `aria-pressed`.
+- Progressive enhancement: começa com `hidden` e o Stimulus libera ao conectar.
+- Alterna `type` entre `password` e `text`; os ícones (olho / olho cortado)
+  também usam `hidden`.
+- Nunca submete o formulário nem altera o valor digitado.
+
 ---
 
 ## 9. Páginas
@@ -365,6 +376,24 @@ Ordem visual:
 - Gráficos em `brand-600` com grade `slate-200`.
 - Manter uma única `<main>` e um único `<h1>` por página.
 
+### 9.5 `/login` — Acesso do tenant
+
+- Card centralizado `max-w-sm` (`.auth-card`) sobre `.auth-page`, com o mesmo
+  gradiente radial suave do fluxo público.
+- Marca: bloco `brand-600` de 56×56px com o escudo/check
+  (`shared/_brand_mark`), “Aprova” logo abaixo em `font-display` e a frase
+  “Entre com seu e-mail e senha fornecidos pelo administrador.”
+- E-mail e senha sempre vazios; os exemplos ficam apenas como placeholder
+  (`seu@email.com`, `••••••`).
+- Senha com olho de visibilidade (ver 8.7).
+- CTA “Entrar” em `brand-600`, largura total, altura mínima 48px.
+- Abaixo do CTA: “Esqueceu a senha? Solicite uma nova ao administrador.” —
+  texto simples, sem link, pois não há autoatendimento no MVP.
+- Erro de credenciais em `danger-50/200/700` com `role="alert"` e texto
+  direto, sem ícone.
+- Inputs em 16px no mobile (`text-base sm:text-sm`) para evitar o auto-zoom
+  do iOS ao focar o campo.
+
 ---
 
 ## 10. Conteúdo e tom de voz
@@ -404,5 +433,9 @@ Ordem visual:
 | `app/views/public_reviews/show.html.erb` | primeira tela de avaliação |
 | `app/views/public_reviews/feedback.html.erb` | formulário privado |
 | `app/views/public_reviews/thank_you.html.erb` | confirmação |
+| `app/views/admin/sessions/new.html.erb` | login do tenant |
+| `app/views/shared/_brand_mark.html.erb` | marca reutilizável (escudo/check) |
 | `app/javascript/controllers/rating_controller.js` | estado do CTA e validação |
+| `app/javascript/controllers/password_visibility_controller.js` | mostrar/ocultar senha |
 | `test/controllers/public_reviews_controller_test.rb` | cobertura das regras da tela |
+| `test/controllers/admin/sessions_controller_test.rb` | cobertura da tela de login |

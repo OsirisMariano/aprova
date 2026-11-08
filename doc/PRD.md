@@ -94,7 +94,7 @@ O painel administrativo e de notificações deve ser focado em agilidade operaci
 
   * Quantidade de reclamações privadas retidas (1-3 estrelas).
 
-  * **Notas 5★ hoje**: quantidade de avaliações com nota máxima recebidas no dia corrente (fuso `America/Sao_Paulo`), com comparação em relação a ontem. O card fica ao lado do gráfico de acessos e **não** acompanha o filtro de período (24h/7d/30d/90d) do gráfico.
+  * **Notas 5★ hoje**: quantidade de avaliações com nota máxima recebidas no dia corrente (fuso `America/Sao_Paulo`), com comparação em relação a ontem. É o **primeiro bloco do dashboard**: no mobile aparece acima do gráfico e, no desktop, na coluna da esquerda. Não acompanha o filtro de período (24h/7d/30d/90d) do gráfico.
 
 * **Caixa de Entrada de Feedbacks:**
 

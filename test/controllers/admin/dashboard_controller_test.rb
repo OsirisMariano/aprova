@@ -95,6 +95,20 @@ class Admin::DashboardControllerTest < ActionDispatch::IntegrationTest
     assert_includes card, "Notas 5★ hoje 3"
     assert_includes card, "↑ 2 vs. ontem"
   end
+
+  test "card de notas 5 estrelas não segue o filtro de período do gráfico" do
+    @outlet.reviews.create!(rating: 5, action_taken: "redirected_google", ip_address: "10.6.0.1")
+    2.times { |index| @outlet.reviews.create!(rating: 5, action_taken: "redirected_google", ip_address: "10.6.0.#{index + 5}", created_at: 10.days.ago) }
+
+    get admin_root_path(range: "24h")
+    com_24h = css_select("[data-testid='five-star-card']").first.text.gsub(/\s+/, " ")
+
+    get admin_root_path(range: "90d")
+    com_90d = css_select("[data-testid='five-star-card']").first.text.gsub(/\s+/, " ")
+
+    assert_equal com_24h, com_90d
+    assert_includes com_90d, "Notas 5★ hoje 1"
+  end
 end
 
 class Admin::DashboardFiveStarCountTest < ActiveSupport::TestCase

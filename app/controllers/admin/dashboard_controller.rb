@@ -18,9 +18,11 @@ class Admin::DashboardController < Admin::BaseController
     @detractors_count = Review.where(outlet_id: @outlet_ids, action_taken: "internal_feedback").count
 
     # Card "Notas 5★ hoje": sempre o dia corrente (não segue o filtro do gráfico).
-    @five_star_today_count = self.class.five_star_count(@outlet_ids, Time.zone.today)
-    @five_star_yesterday_count = self.class.five_star_count(@outlet_ids, Time.zone.yesterday)
-    @five_star_delta = @five_star_today_count - @five_star_yesterday_count
+    today_count = self.class.five_star_count(@outlet_ids, Time.zone.today)
+    yesterday_count = self.class.five_star_count(@outlet_ids, Time.zone.yesterday)
+
+    @five_star_today_count = today_count
+    @five_star_delta = today_count - yesterday_count
 
     @range = CHART_RANGES.key?(params[:range].to_s) ? params[:range].to_s : DEFAULT_RANGE
     @accesses_series = self.class.accesses_series(@outlet_ids, @range)
@@ -29,7 +31,7 @@ class Admin::DashboardController < Admin::BaseController
   # Quantidade de avaliações 5★ recebidas na data informada (fuso da aplicação).
   def self.five_star_count(outlet_ids, date)
     Review
-      .where(outlet_id: outlet_ids, rating: 5)
+      .where(outlet_id: outlet_ids, rating: 5, action_taken: "redirected_google")
       .where(created_at: date.all_day)
       .count
   end
@@ -66,15 +68,17 @@ class Admin::DashboardController < Admin::BaseController
     private
 
     # Agrupa acessos por data no fuso da aplicação.
-    # O SQLite guarda `created_at` em UTC, então agrupamos em Ruby com
-    # `in_time_zone` para que a chave seja o dia local (America/Sao_Paulo).
+    # O SQLite guarda `created_at` em UTC; deslocamos a data pelo offset local
+    # para que a chave seja o dia em America/Sao_Paulo sem carregar as linhas.
     def daily_totals(outlet_ids, start_date, end_date)
+      offset = Time.zone.utc_offset
+
       Access
         .where(outlet_id: outlet_ids)
         .where(created_at: start_date.beginning_of_day..end_date.end_of_day)
-        .pluck(:created_at)
-        .map { |timestamp| timestamp.in_time_zone.to_date }
-        .tally
+        .group(Arel.sql("date(created_at, '#{offset} seconds')"))
+        .count
+        .transform_keys { |key| Date.iso8601(key) }
     end
 
     def daily_accesses(outlet_ids, buckets)

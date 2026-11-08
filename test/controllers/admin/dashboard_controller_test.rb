@@ -59,6 +59,80 @@ class Admin::DashboardControllerTest < ActionDispatch::IntegrationTest
 
     assert_equal 0, serie.sum(&:last)
   end
+
+  test "gráfico agrupa acessos pelo dia local (America/Sao_Paulo)" do
+    hoje = Time.zone.today
+    # 23:30 de ontem em Brasília = 02:30 UTC de hoje.
+    @outlet.accesses.create!(ip_address: "10.7.7.7", created_at: Time.zone.yesterday.end_of_day - 30.minutes)
+
+    serie = Admin::DashboardController.accesses_by_day([ @outlet.id ], start_date: Time.zone.yesterday, end_date: hoje)
+
+    assert_equal 1, serie[0].last
+    assert_equal 0, serie[1].last
+  end
+
+  test "exibe o card de notas 5 estrelas de hoje" do
+    2.times { |index| @outlet.reviews.create!(rating: 5, action_taken: "redirected_google", ip_address: "10.4.0.#{index + 1}") }
+    @outlet.reviews.create!(rating: 4, action_taken: "redirected_google", ip_address: "10.4.0.9")
+    @outlet.reviews.create!(rating: 5, action_taken: "redirected_google", ip_address: "10.4.0.8", created_at: Time.zone.yesterday.beginning_of_day + 10.hours)
+
+    get admin_root_path
+
+    assert_response :success
+    card = css_select("[data-testid='five-star-card']").first.text.gsub(/\s+/, " ")
+    assert_includes card, "Notas 5★ hoje"
+    assert_includes card, "Notas 5★ hoje 2"
+    assert_includes card, "↑ 1 vs. ontem"
+  end
+
+  test "card de notas 5 estrelas compara com ontem" do
+    3.times { |index| @outlet.reviews.create!(rating: 5, action_taken: "redirected_google", ip_address: "10.5.0.#{index + 1}") }
+    @outlet.reviews.create!(rating: 5, action_taken: "redirected_google", ip_address: "10.5.0.9", created_at: Time.zone.yesterday.beginning_of_day + 10.hours)
+
+    get admin_root_path
+
+    card = css_select("[data-testid='five-star-card']").first.text.gsub(/\s+/, " ")
+    assert_includes card, "Notas 5★ hoje 3"
+    assert_includes card, "↑ 2 vs. ontem"
+  end
+end
+
+class Admin::DashboardFiveStarCountTest < ActiveSupport::TestCase
+  setup do
+    @tenant, @outlet = create_tenant_with_outlet
+  end
+
+  test "conta apenas avaliações 5★ da data informada" do
+    @outlet.reviews.create!(rating: 5, action_taken: "redirected_google", created_at: Time.zone.today.beginning_of_day + 9.hours)
+    @outlet.reviews.create!(rating: 4, action_taken: "redirected_google", created_at: Time.zone.today.beginning_of_day + 10.hours)
+    @outlet.reviews.create!(rating: 5, action_taken: "redirected_google", created_at: Time.zone.yesterday.beginning_of_day + 10.hours)
+
+    assert_equal 1, Admin::DashboardController.five_star_count([ @outlet.id ], Time.zone.today)
+    assert_equal 1, Admin::DashboardController.five_star_count([ @outlet.id ], Time.zone.yesterday)
+  end
+
+  test "usa o fuso de Brasília na virada do dia" do
+    # 23:30 de ontem em Brasília = 02:30 UTC de hoje.
+    review = @outlet.reviews.create!(
+      rating: 5,
+      action_taken: "redirected_google",
+      created_at: Time.zone.yesterday.end_of_day - 30.minutes
+    )
+
+    assert_equal Time.zone.yesterday.to_date, review.created_at.in_time_zone.to_date
+    assert_equal 1, Admin::DashboardController.five_star_count([ @outlet.id ], Time.zone.yesterday)
+    assert_equal 0, Admin::DashboardController.five_star_count([ @outlet.id ], Time.zone.today)
+  end
+
+  test "isola avaliações 5★ de outro tenant" do
+    outra_unidade = create_tenant_with_outlet(
+      { email: "cinco-estrelas@aprova.test", name: "Outra" },
+      { slug: "outra-cinco-estrelas" }
+    ).last
+    outra_unidade.reviews.create!(rating: 5, action_taken: "redirected_google")
+
+    assert_equal 0, Admin::DashboardController.five_star_count([ @outlet.id ], Time.zone.today)
+  end
 end
 
 class Admin::DashboardChartSeriesTest < ActiveSupport::TestCase

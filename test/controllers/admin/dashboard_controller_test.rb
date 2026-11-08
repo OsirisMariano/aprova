@@ -99,12 +99,13 @@ class Admin::DashboardControllerTest < ActionDispatch::IntegrationTest
   test "card de notas 5 estrelas aparece antes do gráfico no HTML" do
     get admin_root_path
 
-    card_position = response.body.index("five-star-card")
-    chart_position = response.body.index("Escaneamentos do QR Code no período")
+    card_position = response.body.index('data-testid="five-star-card"')
+    chart_position = response.body.index('data-testid="access-chart"')
 
     assert card_position, "card de 5 estrelas não encontrado"
     assert chart_position, "gráfico de acessos não encontrado"
     assert_operator card_position, :<, chart_position
+    assert_no_match(/order-(first|last|none)/, response.body)
   end
 
   test "card de notas 5 estrelas não segue o filtro de período do gráfico" do

@@ -88,6 +88,10 @@ Organizamos o desenvolvimento em 4 Sprints (Ciclos) curtos. Cada ciclo foca em u
 
   * Critérios de aceite: conta apenas 5★ da própria unidade/tenant; usa `Time.zone` (America/Sao_Paulo) na virada do dia; mostra 0 sem quebrar o layout; no mobile os blocos empilham; o card não segue o filtro 24h/7d/30d/90d.
 
+* \[ \] **STORY-22:** Dar destaque ao card **"Notas 5★ hoje"**: no mobile aparece antes do gráfico e, no desktop, na coluna da esquerda (gráfico à direita), com número maior e fundo âmbar sutil — [#42](https://github.com/OsirisMariano/aprova/issues/42).
+
+  * Critérios de aceite: ordem do DOM é card → gráfico; card estica na altura do gráfico com o selo comparativo no rodapé; sem `order-*` no CSS; nenhuma mudança de query/regra de negócio.
+
 > **Status do sprint:** STORY-19, STORY-20 e STORY-21 concluídas em `develop`.
 
 ## 📅 Pós-MVP (v1.1) — Fora dos Sprints 1-4

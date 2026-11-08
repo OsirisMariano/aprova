@@ -84,11 +84,11 @@ Organizamos o desenvolvimento em 4 Sprints (Ciclos) curtos. Cada ciclo foca em u
 
 * \[x\] **STORY-19:** Criar layout administrativo com sidebar, header e gráfico de acessos dos últimos 30 dias (SVG server-side, sem dependências) — [#24](https://github.com/OsirisMariano/aprova/issues/24) ✔️ em `develop`, entrega na 1.1.0.
 * \[x\] **STORY-20:** Implementar transição de status dos feedbacks (Pendente → Respondido → Arquivado) com abas de filtro na caixa de entrada — [#25](https://github.com/OsirisMariano/aprova/issues/25) ✔️ em `develop`, entrega na 1.1.0.
-* \[ \] **STORY-21:** Reduzir o gráfico de acessos para 2/3 da largura e adicionar ao lado o card **"Notas 5★ hoje"** (avaliações 5★ do dia corrente no fuso de Brasília + comparação com ontem, independente do filtro de período) — [#40](https://github.com/OsirisMariano/aprova/issues/40).
+* \[x\] **STORY-21:** Reduzir o gráfico de acessos para 2/3 da largura e adicionar ao lado o card **"Notas 5★ hoje"** (avaliações 5★ do dia corrente no fuso de Brasília + comparação com ontem, independente do filtro de período) — [#40](https://github.com/OsirisMariano/aprova/issues/40) ✔️ em `develop` (PR [#41](https://github.com/OsirisMariano/aprova/pull/41)).
 
   * Critérios de aceite: conta apenas 5★ da própria unidade/tenant; usa `Time.zone` (America/Sao_Paulo) na virada do dia; mostra 0 sem quebrar o layout; no mobile os blocos empilham; o card não segue o filtro 24h/7d/30d/90d.
 
-> **Status do sprint:** STORY-19 e STORY-20 concluídas em `develop`. Sprint 5 reaberto para a **STORY-21** (ajuste de dashboard).
+> **Status do sprint:** STORY-19, STORY-20 e STORY-21 concluídas em `develop`.
 
 ## 📅 Pós-MVP (v1.1) — Fora dos Sprints 1-4
 

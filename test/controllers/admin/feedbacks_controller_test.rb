@@ -52,6 +52,7 @@ class Admin::FeedbacksControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_includes response.body, "Feedback respondido"
+    assert_select "span.bg-amber-50", text: "Respondido"
   end
 
   test "marca como respondido a partir de pendente" do

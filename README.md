@@ -4,6 +4,20 @@ Micro-SaaS de gestão de reputação local: o cliente final escaneia um QR Code,
 estabelecimento e o sistema **canaliza notas 4-5★ para o Google** e **retém notas 1-3★**
 em um formulário privado, com sugestão de resposta por IA e alerta no Telegram.
 
+## Telas
+
+Protótipo navegável (wireframe) da jornada — não são capturas da interface entregue.
+
+| Cliente · 5★ → Google | Cliente · 1-3★ → feedback privado |
+|---|---|
+| <img src="doc/screenshots/wireframe-cliente-5-estrelas.png" alt="Protótipo da tela de avaliação no celular com 5 estrelas e o botão de continuar para o Google" width="300"> | <img src="doc/screenshots/wireframe-cliente-1-estrela.png" alt="Protótipo da tela de avaliação no celular com 1 estrela e o formulário de feedback reservado" width="300"> |
+
+<p align="center">
+  <img src="doc/screenshots/wireframe-painel.png" alt="Protótipo do painel do empresário no desktop, com métricas, QR Code e feedbacks com sugestão de IA" width="900">
+  <br>
+  <sub>Painel do empresário · métricas, QR Code e feedbacks com sugestão de IA</sub>
+</p>
+
 ## Stack
 
 - Ruby on Rails 8 (views nativas, sem SPA)
@@ -62,3 +76,4 @@ doc/            # PRD, backlog e schema de referência
 - `doc/PRD.md` — requisitos de produto
 - `doc/backlog.md` — stories por sprint
 - `doc/schema.sql` — modelo de dados de referência
+- `doc/aprova_wireframe.html` — protótipo navegável das telas (abra no navegador; o GitHub exibe apenas o código)

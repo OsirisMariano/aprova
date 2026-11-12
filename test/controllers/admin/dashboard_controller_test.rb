@@ -29,12 +29,14 @@ class Admin::DashboardControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_includes response.body, @tenant.name
     assert_includes response.body, "Total de acessos"
-    assert_includes response.body, "2"
     assert_includes response.body, "4-5 estrelas redirecionadas"
     assert_includes response.body, "1-3 estrelas retidas"
-    assert_includes response.body, "Escaneamentos do QR Code no período."
+    assert_includes response.body, "Escaneamentos do QR Code desde o início."
     assert_includes response.body, "Clientes que escolheram avaliar no Google."
     assert_includes response.body, "Relatos privados que ficaram com você."
+    assert_equal "2", css_select("[data-testid='metric-visits']").first.text.strip
+    assert_equal "2", css_select("[data-testid='metric-promoters']").first.text.strip
+    assert_equal "1", css_select("[data-testid='metric-detractors']").first.text.strip
   end
 
   test "não expõe nomes técnicos de enum ou de tabela no dashboard" do

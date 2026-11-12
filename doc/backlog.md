@@ -84,8 +84,15 @@ Organizamos o desenvolvimento em 4 Sprints (Ciclos) curtos. Cada ciclo foca em u
 
 * \[x\] **STORY-19:** Criar layout administrativo com sidebar, header e gráfico de acessos dos últimos 30 dias (SVG server-side, sem dependências) — [#24](https://github.com/OsirisMariano/aprova/issues/24) ✔️ em `develop`, entrega na 1.1.0.
 * \[x\] **STORY-20:** Implementar transição de status dos feedbacks (Pendente → Respondido → Arquivado) com abas de filtro na caixa de entrada — [#25](https://github.com/OsirisMariano/aprova/issues/25) ✔️ em `develop`, entrega na 1.1.0.
+* \[x\] **STORY-21:** Reduzir o gráfico de acessos para 2/3 da largura e adicionar ao lado o card **"Notas 5★ hoje"** (avaliações 5★ do dia corrente no fuso de Brasília + comparação com ontem, independente do filtro de período) — [#40](https://github.com/OsirisMariano/aprova/issues/40) ✔️ em `develop` (PR [#41](https://github.com/OsirisMariano/aprova/pull/41)).
 
-> **Status do sprint:** concluído em `develop`. Milestone *Sprint 5* fechado; entrega em produção rastreada na [Release 1.1.0](https://github.com/OsirisMariano/aprova/issues/28).
+  * Critérios de aceite: conta apenas 5★ da própria unidade/tenant; usa `Time.zone` (America/Sao_Paulo) na virada do dia; mostra 0 sem quebrar o layout; no mobile os blocos empilham; o card não segue o filtro 24h/7d/30d/90d.
+
+* \[x\] **STORY-22:** Dar destaque ao card **"Notas 5★ hoje"**: no mobile aparece antes do gráfico e, no desktop, na coluna da esquerda (gráfico à direita), com número maior e fundo âmbar sutil — [#42](https://github.com/OsirisMariano/aprova/issues/42) ✔️ em `develop` (PR [#43](https://github.com/OsirisMariano/aprova/pull/43)).
+
+  * Critérios de aceite: ordem do DOM é card → gráfico; card estica na altura do gráfico com o selo comparativo no rodapé; sem `order-*` no CSS; nenhuma mudança de query/regra de negócio.
+
+> **Status do sprint:** STORY-19, STORY-20, STORY-21 e STORY-22 concluídas em `develop`.
 
 ## 📅 Pós-MVP (v1.1) — Fora dos Sprints 1-4
 

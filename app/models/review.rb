@@ -4,6 +4,7 @@ class Review < ApplicationRecord
 
   ACTIONS = %w[redirected_google internal_feedback].freeze
   STATUSES = %w[pending replied archived].freeze
+  STATUS_LABELS = { "pending" => "Pendente", "replied" => "Respondido", "archived" => "Arquivado" }.freeze
 
   COMMENT_MIN_LENGTH = 10
   COMMENT_MAX_LENGTH = 1_000
@@ -45,6 +46,11 @@ class Review < ApplicationRecord
 
   def detractor?
     rating.is_a?(Integer) && (1..3).cover?(rating)
+  end
+
+  # Rótulo de negócio exibido na interface (evita expor o valor cru do enum).
+  def status_label
+    STATUS_LABELS.fetch(status, status.to_s.humanize)
   end
 
   private

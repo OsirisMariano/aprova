@@ -90,6 +90,16 @@ class ReviewTest < ActiveSupport::TestCase
     assert_not build_review(status: "cancelado").valid?
   end
 
+  test "status_label traduz o enum para o painel" do
+    assert_equal "Pendente", build_review(status: :pending).status_label
+    assert_equal "Respondido", build_review(status: :replied).status_label
+    assert_equal "Arquivado", build_review(status: :archived).status_label
+  end
+
+  test "STATUS_LABELS cobre todos os status do enum" do
+    assert_equal Review::STATUSES.sort, Review::STATUS_LABELS.keys.sort
+  end
+
   test "action_taken aceita apenas redirected_google e internal_feedback" do
     assert build_review(action_taken: "redirected_google").valid?
     assert build_review(action_taken: "internal_feedback", rating: 2, comment: "Atendimento lento").valid?

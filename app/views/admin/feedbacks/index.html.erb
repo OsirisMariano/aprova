@@ -36,7 +36,7 @@
               <div class="flex flex-wrap items-center gap-2">
                 <p class="text-sm font-semibold text-slate-900"><%= feedback.outlet.name %></p>
                 <span class="rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-600"><%= feedback.rating %> ★</span>
-                <span class="rounded-full bg-amber-50 px-2 py-0.5 text-xs text-amber-700"><%= feedback.status %></span>
+                <span data-testid="feedback-status" class="rounded-full bg-amber-50 px-2 py-0.5 text-xs text-amber-700"><%= feedback.status_label %></span>
                 <span class="text-xs text-slate-400"><%= l(feedback.created_at, format: :short) %></span>
               </div>
               <p class="text-sm leading-6 text-slate-700 whitespace-pre-line"><%= feedback.comment %></p>

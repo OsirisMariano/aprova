@@ -52,6 +52,24 @@ class Admin::FeedbacksControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_includes response.body, "Feedback respondido"
+    assert_equal "Respondido", css_select("[data-testid='feedback-status']").first.text.strip
+  end
+
+  test "selo de status não expõe o valor cru do enum" do
+    Review.create!(
+      outlet: @outlet,
+      rating: 2,
+      action_taken: :internal_feedback,
+      comment: "Atendimento demorado no caixa",
+      status: :pending,
+      ip_address: "4.4.9.9"
+    )
+
+    get admin_feedbacks_path
+
+    assert_response :success
+    assert_select "[data-testid='feedback-status']", text: "Pendente"
+    assert_not_includes css_select("[data-testid='feedback-status']").first.text, "pending"
   end
 
   test "marca como respondido a partir de pendente" do

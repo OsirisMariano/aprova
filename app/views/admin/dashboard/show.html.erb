@@ -17,8 +17,8 @@
           </svg>
         </div>
       </div>
-      <p class="mt-2 text-3xl font-semibold text-slate-900"><%= number_with_delimiter(@accesses_count) %></p>
-      <p class="mt-1 text-sm text-slate-500">Registrados na tabela <code>accesses</code></p>
+      <p class="mt-2 text-3xl font-semibold text-slate-900" data-testid="metric-visits"><%= number_with_delimiter(@accesses_count) %></p>
+      <p class="mt-1 text-sm text-slate-500">Escaneamentos do QR Code desde o início.</p>
     </div>
 
     <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
@@ -30,8 +30,8 @@
           </svg>
         </div>
       </div>
-      <p class="mt-2 text-3xl font-semibold text-slate-900"><%= number_with_delimiter(@promoters_count) %></p>
-      <p class="mt-1 text-sm text-slate-500">Ação <code>redirected_google</code></p>
+      <p class="mt-2 text-3xl font-semibold text-slate-900" data-testid="metric-promoters"><%= number_with_delimiter(@promoters_count) %></p>
+      <p class="mt-1 text-sm text-slate-500">Clientes que escolheram avaliar no Google.</p>
     </div>
 
     <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
@@ -43,8 +43,8 @@
           </svg>
         </div>
       </div>
-      <p class="mt-2 text-3xl font-semibold text-slate-900"><%= number_with_delimiter(@detractors_count) %></p>
-      <p class="mt-1 text-sm text-slate-500">Ação <code>internal_feedback</code></p>
+      <p class="mt-2 text-3xl font-semibold text-slate-900" data-testid="metric-detractors"><%= number_with_delimiter(@detractors_count) %></p>
+      <p class="mt-1 text-sm text-slate-500">Relatos privados que ficaram com você.</p>
     </div>
   </div>
 

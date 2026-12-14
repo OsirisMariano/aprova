@@ -1,4 +1,6 @@
 class Admin::FeedbacksController < Admin::BaseController
+  PER_PAGE = 10
+
   before_action :set_feedback, only: %i[show update]
 
   def index
@@ -14,9 +16,18 @@ class Admin::FeedbacksController < Admin::BaseController
     @replied_count = base_scope.where(status: :replied).count
     @archived_count = base_scope.where(status: :archived).count
 
+    @total_count = { "pending" => @pending_count, "replied" => @replied_count, "archived" => @archived_count }.fetch(@status)
+    @total_pages = [ (@total_count.to_f / PER_PAGE).ceil, 1 ].max
+    @page = normalized_page(params[:page], @total_pages)
+
     @feedbacks = base_scope
                  .where(status: @status)
-                 .order(created_at: :desc)
+                 .order(created_at: :desc, id: :desc)
+                 .offset((@page - 1) * PER_PAGE)
+                 .limit(PER_PAGE)
+
+    @from = @total_count.zero? ? 0 : ((@page - 1) * PER_PAGE) + 1
+    @to = [ @page * PER_PAGE, @total_count ].min
   end
 
   def show
@@ -36,7 +47,8 @@ class Admin::FeedbacksController < Admin::BaseController
     end
 
     if @feedback.update(status: new_status)
-      redirect_back fallback_location: admin_feedbacks_path(status: :pending), notice: "Feedback atualizado com sucesso."
+      redirect_to admin_feedbacks_path(status: return_status, page: params[:page].presence),
+                  notice: "Feedback atualizado com sucesso."
     else
       redirect_back fallback_location: admin_feedbacks_path, alert: "Não foi possível atualizar o feedback."
     end
@@ -47,6 +59,18 @@ class Admin::FeedbacksController < Admin::BaseController
   def valid_status
     status = params[:status].to_s
     %w[pending replied archived].include?(status) ? status : "pending"
+  end
+
+  def return_status
+    status = params[:return_status].to_s
+    %w[pending replied archived].include?(status) ? status : "pending"
+  end
+
+  def normalized_page(raw_page, total_pages)
+    page = Integer(raw_page.to_s, exception: false)
+    return 1 if page.nil? || page < 1
+
+    [ page, total_pages ].min
   end
 
   def set_feedback

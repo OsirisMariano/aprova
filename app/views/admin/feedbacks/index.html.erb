@@ -60,8 +60,8 @@
                   <%= link_to "Responder via WhatsApp", "https://wa.me/#{feedback.customer_contact}?text=#{wa_text}", target: "_blank", rel: "noopener", class: "rounded-lg bg-emerald-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-emerald-500" %>
                 <% end %>
                 <% if feedback.pending? %>
-                  <%= button_to "Marcar como respondido", admin_feedback_path(feedback, status: :replied), method: :patch, class: "rounded-lg bg-indigo-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-indigo-500" %>
-                  <%= button_to "Arquivar", admin_feedback_path(feedback, status: :archived), method: :patch, class: "rounded-lg border border-slate-200 px-3 py-1.5 text-sm text-slate-700 hover:bg-slate-50" %>
+                  <%= button_to "Marcar como respondido", admin_feedback_path(feedback), method: :patch, params: { status: :replied, return_status: @status, page: @page }, class: "rounded-lg bg-indigo-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-indigo-500" %>
+                  <%= button_to "Arquivar", admin_feedback_path(feedback), method: :patch, params: { status: :archived, return_status: @status, page: @page }, class: "rounded-lg border border-slate-200 px-3 py-1.5 text-sm text-slate-700 hover:bg-slate-50" %>
                 <% end %>
               </div>
             </div>
@@ -72,14 +72,34 @@
                   <%= link_to "Responder via WhatsApp", "https://wa.me/#{feedback.customer_contact}", target: "_blank", rel: "noopener", class: "rounded-lg bg-emerald-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-emerald-500" %>
                 <% end %>
                 <% if feedback.pending? %>
-                  <%= button_to "Marcar como respondido", admin_feedback_path(feedback, status: :replied), method: :patch, class: "rounded-lg bg-indigo-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-indigo-500" %>
-                  <%= button_to "Arquivar", admin_feedback_path(feedback, status: :archived), method: :patch, class: "rounded-lg border border-slate-200 px-3 py-1.5 text-sm text-slate-700 hover:bg-slate-50" %>
+                  <%= button_to "Marcar como respondido", admin_feedback_path(feedback), method: :patch, params: { status: :replied, return_status: @status, page: @page }, class: "rounded-lg bg-indigo-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-indigo-500" %>
+                  <%= button_to "Arquivar", admin_feedback_path(feedback), method: :patch, params: { status: :archived, return_status: @status, page: @page }, class: "rounded-lg border border-slate-200 px-3 py-1.5 text-sm text-slate-700 hover:bg-slate-50" %>
                 <% end %>
               </div>
             </div>
           <% end %>
         </article>
       <% end %>
+    </div>
+
+    <div class="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-600 sm:flex-row sm:items-center sm:justify-between">
+      <p>Mostrando <span class="font-medium text-slate-900"><%= @from %>–<%= @to %></span> de <span class="font-medium text-slate-900"><%= @total_count %></span></p>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <% if @page > 1 %>
+          <%= link_to "Anterior", admin_feedbacks_path(status: @status, page: @page - 1), class: "inline-flex items-center rounded-lg border border-slate-200 px-3 py-1.5 text-sm text-slate-700 hover:bg-slate-50" %>
+        <% else %>
+          <span class="inline-flex items-center rounded-lg border border-slate-100 px-3 py-1.5 text-sm text-slate-300 cursor-not-allowed">Anterior</span>
+        <% end %>
+
+        <span class="px-2 text-sm text-slate-500">página <span class="font-medium text-slate-700"><%= @page %></span> de <span class="font-medium text-slate-700"><%= @total_pages %></span></span>
+
+        <% if @page < @total_pages %>
+          <%= link_to "Próximas", admin_feedbacks_path(status: @status, page: @page + 1), class: "inline-flex items-center rounded-lg border border-slate-200 px-3 py-1.5 text-sm text-slate-700 hover:bg-slate-50" %>
+        <% else %>
+          <span class="inline-flex items-center rounded-lg border border-slate-100 px-3 py-1.5 text-sm text-slate-300 cursor-not-allowed">Próximas</span>
+        <% end %>
+      </div>
     </div>
   <% end %>
 </div>

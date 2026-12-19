@@ -94,6 +94,32 @@ Organizamos o desenvolvimento em 4 Sprints (Ciclos) curtos. Cada ciclo foca em u
 
 > **Status do sprint:** STORY-19, STORY-20, STORY-21 e STORY-22 concluídas em `develop`.
 
+---
+
+## 🗂️ Sprint 6: Operação da Caixa de Entrada
+
+> **Objetivo:** tornar a caixa de entrada utilizável com volume real de feedbacks, sem aumentar o peso da página nem exigir JavaScript.
+
+* \[x\] **STORY-25:** Paginar a caixa de entrada de feedbacks em **10 itens por página**, com navegação para as próximas 10 e indicação da posição atual — sem gem de paginação e sem migração. ✔️ em `develop` (merge `0e2dd4f`, feat `d349940`), entrega na 1.3.0.
+
+  * **Contexto:** hoje `Admin::FeedbacksController#index` devolve todos os feedbacks do tenant no status selecionado (`order(created_at: :desc)`), e cada item renderiza comentário, sugestão da IA e botões de ação. Com volume alto a página fica pesada e a navegação, impraticável.
+  * **Escopo:** página `?status=<status>&page=N` com 10 itens; rodapé de navegação; ajustes de ordenação; preservação da aba e da página nas transições de status.
+  * **Critérios de aceite:**
+    1. **Tamanho da página** — Dado que existem mais de 10 feedbacks no status selecionado, quando o dono abre a caixa de entrada, então são exibidos no máximo **10** itens e o rodapé informa o intervalo e o total (ex: "Mostrando 1–10 de 47").
+    2. **Ordenação estável** — Dado que dois ou mais feedbacks têm o mesmo `created_at`, quando o dono navega entre as páginas, então nenhum item aparece duplicado nem desaparece; a ordenação é `created_at DESC, id DESC`.
+    3. **Navegação** — Dado que existe mais de uma página, quando o dono clica em "Próximas", então vê os 10 seguintes; na primeira página "Anterior" fica indisponível e, na última, "Próximas" fica indisponível; o indicador mostra "página N de M".
+    4. **Aba preservada** — Dado que o dono está em "Respondidos" na página 2, quando clica em "Próximas", então continua em "Respondidos" na página 3; ao trocar de aba, a paginação volta para a página 1.
+    5. **Parâmetro inválido** — Dado `page` ausente, vazio, não numérico, zero, negativo ou além da última página, quando a página é carregada, então o sistema responde `200` com a primeira ou a última página válida, **sem erro e sem lista vazia**.
+    6. **Contadores independentes** — Dado que existem 47 pendentes, quando o dono está na página 2, então os selos das abas continuam mostrando **47** (total real do status, não o tamanho da página).
+    7. **Transição de status coerente** — Dado que o dono marca o último item da página 3 como respondido, quando a página recarrega, então ele permanece na aba e na página **válida** mais próxima (clamp para a última página existente se a atual esvaziar).
+    8. **Estado vazio preservado** — Dado um status sem feedbacks, quando o dono abre a aba, então vê a mensagem "Nenhum feedback nesta aba." e nenhum rodapé de paginação.
+    9. **Mobile** — Dado viewport estreito, quando o rodapé é exibido, então ele empilha sem overflow horizontal e os botões mantêm área de toque confortável.
+    10. **Sem dependência nova** — paginação server-side (SQLite `LIMIT`/`OFFSET`), sem gem, sem migração, sem JS de cliente; a solução passa nos testes existentes.
+  * **Testes esperados:** página com 10 itens; conteúdo da página 2; aba preservada na navegação; `page` inválida e fora do intervalo; clamp após transição de status; contadores iguais ao total.
+  * **Fora de escopo:** scroll infinito, busca textual, filtro por unidade ou por nota, alteração da ordenação cronológica e qualquer mudança em `reviews`/`schema.sql`.
+
+> **Status do sprint:** STORY-25 concluída; entregue na 1.3.0.
+
 ## 📅 Pós-MVP (v1.1) — Fora dos Sprints 1-4
 
 * \[ \] **STORY-18:** Integrar a **Google Places API**: card "Nota Média Google" no dashboard (Place Details) e coluna `google_place_id` em `outlets` para gerar o link oficial de avaliações automaticamente.

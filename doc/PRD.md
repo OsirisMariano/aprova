@@ -99,7 +99,10 @@ O painel administrativo e de notificações deve ser focado em agilidade operaci
 * **Caixa de Entrada de Feedbacks:**
 
   * Listagem cronológica dos feedbacks privados com status (*Pendente*, *Respondido*, *Arquivado*).
-  * Abas de filtro por status (*Pendentes*, *Respondidos*, *Arquivados*) na caixa de entrada.
+  * **Paginação de 10 feedbacks por página**, preservando a aba de status selecionada ao navegar. O rodapé informa o intervalo exibido e o total (ex.: *"Mostrando 1–10 de 47"*) e oferece navegação para a página anterior e para a próxima. A ordenação é cronológica decrescente e **estável**: nenhum feedback se repete nem desaparece ao trocar de página.
+  * Os selos das abas exibem o **total real** de cada status, independentemente da página atual.
+  * Um valor de página inválido ou fora do intervalo resolve para a primeira ou para a última página válida, sem erro e sem lista vazia.
+  * Abas de filtro por status (*Pendentes*, *Respondidos*, *Arquivados*) na caixa de entrada. Ao trocar de aba, a paginação retorna à primeira página.
   * Botões de ação **"Marcar como respondido"** e **"Arquivar"** para transição de status a partir de pendentes.
   * Botão para regerar ou copiar a sugestão de resposta criada pela IA.
   * Botão **"Responder via WhatsApp"**: abre uma conversa com o cliente (link `wa.me` com o número informado) com a sugestão da IA já pré-preenchida no texto da mensagem.
